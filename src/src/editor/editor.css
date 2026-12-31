@@ -1,0 +1,440 @@
+/* XIN-LOCK 鑫锁 · 编辑器样式
+   全部颜色/排版变量取自 styles/tokens.css + applyConfigToDom：
+   --paper/--paper2/--line/--rule-dashed/--rule-solid/--ink/--muted/--faint/--oldink/--tag/--seal/--seal-deep/--gold/--jade/--mark/--mark-old/--strike/--watermark
+   --fs/--lh/--ff-body/--ff-sans/--ff-mono/--body-ink。
+   不再携带 :root 主题变量。 */
+
+.paper-wrap { overflow: hidden; }
+.paper {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--paper-pt) 0 0 0;
+  --pad-l: clamp(50px, 6vw, 82px);
+  --pad-r: clamp(22px, 4.6vw, 60px);
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: clamp(32px, 4.4vw, 64px);
+  width: 1px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent, var(--paper-margin) 12%, var(--paper-margin) 88%, transparent);
+}
+.paper.lnon::before { left: 60px; }
+.paper.lnon { --pad-l: 54px; }
+.editor-host {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------- CodeMirror 6 overrides：让行盒严格等于 --lh，横线逐格对齐 ---------- */
+.paper .cm-editor {
+  height: 100%;
+  background: transparent !important;
+  color: var(--body-ink);
+  font-family: var(--ff-body, var(--ff-serif));
+  font-size: var(--fs);
+  line-height: var(--lh);
+}
+.paper .cm-editor.cm-focused {
+  outline: none !important;
+}
+.paper .cm-scroller {
+  height: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto;
+  font-family: inherit !important;
+  line-height: var(--lh) !important;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--lh) - 1px),
+    var(--rule-color, transparent) calc(var(--lh) - 1px),
+    var(--rule-color, transparent) var(--lh)
+  );
+  background-attachment: local;
+  background-size: 100% var(--lh);
+  background-repeat: repeat;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.paper[data-rule="none"] .cm-scroller {
+  background-image: none;
+}
+.paper[data-rule="dashed"] .cm-scroller {
+  --rule-color: var(--rule-dashed);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='99.5' x2='1000' y2='99.5' stroke='%237A7162' stroke-opacity='0.27' stroke-width='1' vector-effect='non-scaling-stroke' stroke-dasharray='4 3'/%3E%3C/svg%3E");
+  background-size: 100% var(--lh);
+  background-repeat: repeat-y;
+  background-attachment: local;
+}
+.paper[data-rule="solid"] .cm-scroller {
+  --rule-color: var(--rule-solid);
+}
+.paper .cm-scroller::-webkit-scrollbar {
+  width: 9px;
+}
+.paper .cm-scroller::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 9px;
+  border: 2px solid var(--paper);
+}
+.paper .cm-content {
+  min-height: 100%;
+  padding: 0 var(--pad-r) 76px var(--pad-l) !important;
+  caret-color: var(--seal);
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.paper .cm-line {
+  position: relative;
+  min-height: var(--lh);
+  padding: 0 !important;
+  margin: 0;
+  font-family: var(--ff-body, var(--ff-serif));
+  font-size: var(--fs);
+  line-height: var(--lh) !important;
+  color: var(--body-ink, var(--ink));
+  letter-spacing: 0.012em;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+/* 行内小字 / 格式 span 的 line-height 归零：由 .cm-line 的 strut 撑出整格（同.ln.text *） */
+.paper .cm-line span:not(.cm-div-inner):not(.cm-plus):not(.cm-placeholder),
+.paper .cm-line mark {
+  line-height: 0;
+}
+.paper .cm-placeholder {
+  color: var(--faint) !important;
+  font-style: normal;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* ---------- 行号 gutter（默认关闭，开启时 2–26px） ---------- */
+.paper .cm-gutters {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--faint);
+  padding: 0;
+  flex: none;
+}
+.paper .cm-lnum-gutter {
+  width: 26px !important;
+  min-width: 26px;
+  flex: none;
+  overflow: visible;
+  background: transparent !important;
+  border: 0 !important;
+}
+.paper .cm-lnum-gutter .cm-gutterElement {
+  width: 24px;
+  padding: 0 !important;
+  margin: 0 0 0 2px;
+  text-align: right;
+  font-family: var(--ff-mono);
+  font-size: calc(var(--fs) * 0.72);
+  font-weight: 500;
+  line-height: var(--lh);
+  color: var(--faint) !important;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* ---------- 行内格式 / 标签 / 日期 / 旧行 / 搜索高亮 ---------- */
+.paper .cm-fm-b {
+  font-weight: 700;
+}
+.paper .cm-fm-i {
+  font-style: italic;
+}
+.paper .cm-fm-s {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--strike);
+}
+.paper .cm-dt {
+  font-family: var(--ff-mono);
+  font-size: calc(var(--fs) * 0.78);
+  letter-spacing: 0.04em;
+  color: var(--seal-deep);
+}
+.paper .cm-etitle {
+  font-weight: 700;
+  font-size: calc(var(--fs) + 1.5px);
+  letter-spacing: 0.03em;
+}
+.paper .cm-lbl {
+  font-family: var(--ff-sans);
+  font-size: calc(var(--fs) * 0.8);
+  letter-spacing: 0.05em;
+  color: var(--tag);
+}
+.paper .cm-val-mono {
+  font-family: var(--ff-mono);
+  font-size: calc(var(--fs) - 1.2px);
+  letter-spacing: 0.005em;
+}
+.paper .cm-old {
+  color: var(--oldink);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--strike);
+}
+.paper .cm-old .cm-dt,
+.paper .cm-old .cm-etitle,
+.paper .cm-old .cm-lbl,
+.paper .cm-old .cm-val-mono {
+  color: var(--oldink);
+}
+.paper .cm-search-hit {
+  padding: 0 2px;
+  border-radius: 2px;
+  color: inherit;
+  background: linear-gradient(180deg, transparent 12%, var(--mark) 12%, var(--mark) 90%, transparent 90%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.paper .cm-old .cm-search-hit {
+  background: linear-gradient(180deg, transparent 12%, var(--mark-old) 12%, var(--mark-old) 90%, transparent 90%);
+}
+/* 当前命中：与普通高亮可区分（旧行同样保留删除线） */
+.paper .cm-search-hit.cm-search-hit-current {
+  background: linear-gradient(180deg, transparent 8%, var(--mark) 8%, var(--mark) 92%, transparent 92%);
+  box-shadow: 0 0 0 1.5px var(--seal);
+}
+.paper .cm-old .cm-search-hit.cm-search-hit-current {
+  background: linear-gradient(180deg, transparent 8%, var(--mark-old) 8%, var(--mark-old) 92%, transparent 92%);
+  box-shadow: 0 0 0 1.5px var(--seal-deep);
+}
+
+/* ---------- 行首 + 按钮 ---------- */
+.paper .cm-plus {
+  position: absolute;
+  left: -46px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  font: 500 13px/1 var(--ff-sans) !important;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, color 0.12s, border-color 0.12s;
+  user-select: none;
+  z-index: 3;
+}
+.paper .cm-line:hover .cm-plus,
+.paper .cm-plus:focus-visible {
+  opacity: 1;
+}
+.paper .cm-plus:hover,
+.paper .cm-plus:focus-visible {
+  color: var(--seal);
+  border-color: var(--seal);
+  outline: none;
+}
+.paper.lnon .cm-line .cm-plus {
+  left: -47px;
+}
+
+/* ---------- 分隔线 widget ---------- */
+.paper .cm-divider-line {
+  font-size: 0;
+  line-height: var(--lh) !important;
+  user-select: none;
+}
+.paper .cm-div-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--lh);
+  vertical-align: top;
+  position: relative;
+  line-height: 0;
+}
+.paper .cm-div-rule {
+  flex: 1 1 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.04), rgba(var(--gold-rgb), 0.55));
+}
+.paper .cm-div-inner .cm-div-rule:last-of-type {
+  background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.55), rgba(var(--gold-rgb), 0.04));
+}
+.paper .cm-div-diamond {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--seal);
+  opacity: 0.82;
+  box-shadow: 0 0 0 3px rgba(var(--seal-rgb), 0.07);
+}
+.paper .cm-div-x {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  font: 400 14px/1 var(--ff-sans) !important;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.paper .cm-divider-line:hover .cm-div-x,
+.paper .cm-div-x:focus-visible {
+  opacity: 0.75;
+}
+.paper .cm-div-x:hover {
+  opacity: 1;
+  color: var(--seal);
+}
+
+/* ---------- mesnus（qmenu 风格） ---------- */
+.qmenu {
+  position: fixed;
+  z-index: 70;
+  min-width: 168px;
+  max-width: 280px;
+  max-height: min(440px, calc(100vh - 24px));
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(0, 0, 0, 0.04);
+  font-family: var(--ff-sans);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.qmenu-h {
+  display: block;
+  padding: 4px 8px 5px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qmenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 12px/1.25 var(--ff-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.qmenu-item:hover,
+.qmenu-item.sel {
+  background: var(--paper2);
+  color: var(--seal-deep);
+}
+.qmenu-item .qi {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--muted);
+  font: 700 11px/1 var(--ff-sans);
+}
+.qmenu-item[data-fmt="i"] .qi,
+.qmenu-item.qi-i .qi {
+  font-style: italic;
+}
+.qmenu-item .qn {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qmenu-item .qh {
+  flex: none;
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  color: var(--faint);
+  max-width: 112px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qmenu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+.qmenu-empty {
+  padding: 8px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 44px;
+  z-index: 90;
+  transform: translate(-50%, 8px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--onframe-line);
+  background: var(--frame1);
+  color: var(--onframe);
+  font-size: 11.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s, transform 0.16s;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- quickbar inside the flex-column paper ---------- */
+.paper > .quickbar {
+  flex: none;
+  align-self: center;
+  margin: 6px auto 10px;
+}

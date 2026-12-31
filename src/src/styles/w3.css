@@ -1,0 +1,16 @@
+/* 多标签页 / 全局搜索：标签右键菜单与拖拽落点补样（modal 样式由 auth.css 提供）。 */
+.ctxmenu{
+  position:fixed;z-index:70;min-width:164px;padding:5px;border-radius:8px;
+  background:var(--paper);border:1px solid var(--line);box-shadow:0 16px 36px -12px rgba(0,0,0,.45);
+  color:var(--ink);font:500 12.5px/1 var(--ff-sans);
+}
+.ctxmenu button{
+  display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;
+  padding:7px 9px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+.ctxmenu button:hover:not(:disabled){background:var(--paper2);color:var(--seal-deep)}
+.ctxmenu button:disabled{opacity:.35;cursor:default}
+.ctxmenu button.danger{color:var(--seal-deep)}
+.ctxmenu kbd{font:10.5px var(--ff-mono);color:var(--muted)}
+.ctx-sep{height:1px;background:var(--line);margin:4px 2px}
+.tab.drag-over-after::after{left:auto;right:-1px}

@@ -1,0 +1,57 @@
+/* save status + blocking save-failure dialog + backup restore modal */
+
+.status-right .save-state{color:inherit;font:inherit;letter-spacing:inherit;white-space:nowrap}
+.status-right button.save-state{
+  border:0;background:transparent;padding:0;cursor:pointer;
+  color:var(--seal-deep);text-decoration:underline;text-underline-offset:2px;
+}
+.status-right button.save-state:hover{filter:brightness(1.12)}
+.status-right button.save-state:focus-visible{outline:2px solid var(--seal);outline-offset:2px;border-radius:3px}
+.status-right button.save-state:disabled{opacity:.6;cursor:default}
+.status-right .save-state.dirty{color:var(--muted)}
+.status-right .save-state.saving{color:var(--muted)}
+
+.save-guard{width:min(470px,100%)}
+.save-guard-reason{
+  margin:6px 0 0;padding:7px 9px;border-radius:6px;
+  background:rgba(0,0,0,.04);border:1px solid var(--line);
+  color:var(--seal-deep);font-size:12px;line-height:1.6;word-break:break-word;
+}
+.save-guard-warning{color:var(--seal-deep);font-weight:600}
+.save-guard-actions{flex-wrap:wrap}
+.btn-danger{border-color:var(--seal-deep);color:var(--seal-deep)}
+.btn-danger:hover{background:rgba(0,0,0,.05)}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* drawer backup rows: restore button + corrupt row */
+.drawer .bk-row.corrupt{opacity:.78}
+.drawer .bk-restore{
+  flex:none;height:24px;padding:0 8px;margin-left:4px;border-radius:5px;
+  font:500 11px/1 var(--ff-sans);letter-spacing:.03em;
+}
+
+/* backup restore modal */
+.bk-restore-modal{width:min(430px,100%)}
+.bk-restore-meta{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:6px 9px;margin:0 0 8px;border:1px solid var(--line);border-radius:6px;
+  background:var(--paper2);color:var(--ink);font-family:var(--ff-mono);font-size:11.5px;
+}
+.bk-restore-meta .bk-time{color:var(--ink)}
+.bk-restore-meta .bk-size{color:var(--muted)}
+.bk-restore-warning{color:var(--seal-deep);font-weight:600}
+.bk-kind{display:flex;gap:8px;margin:8px 0 10px}
+.bk-kind-opt{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+  border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:12px;color:var(--ink);background:transparent;
+}
+.bk-kind-opt.on{border-color:var(--seal);color:var(--seal-deep);background:var(--paper2)}
+.bk-kind-opt input{margin:0;accent-color:var(--seal)}
+.bk-cred-input{
+  width:100%;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;
+  background:var(--paper);color:var(--ink);font:500 13px/1 var(--ff-sans);letter-spacing:.02em;
+}
+.bk-cred-input:focus{outline:2px solid var(--seal);outline-offset:1px}
+.bk-cred-input:disabled{opacity:.6}
+.bk-cred-error{margin:7px 0 0;color:var(--seal-deep);font-size:12px;line-height:1.5;font-weight:600}

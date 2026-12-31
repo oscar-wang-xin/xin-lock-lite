@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "XIN-LOCK 主窗口默认能力（仅本地核心 API，不启用任何网络 / 文件系统插件）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

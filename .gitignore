@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+/src/dist/
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.log
+.tmp/
+
+# Local-only design, release and planning material
+/docs/
+/design/
+/ref/
+/releases/
+/deploy/
+/prototype/
+/PROJECT.md
+/.orca.md
+
+# Test artifacts / OS files
+/playwright-report/
+/test-results/
+Thumbs.db
+.DS_Store
+/src/spike/
+
+# Release artifacts (only packaged builds are tracked)
+!/dist/
+/dist/*-win-x64/

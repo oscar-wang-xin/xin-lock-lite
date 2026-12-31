@@ -1,0 +1,167 @@
+/* Main shell: titlebar / tabs / search / paper / quickbar / status. */
+.main{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ============ titlebar ============ */
+.titlebar{
+  flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;
+  color:var(--bar-on);background:linear-gradient(180deg,var(--bar1),var(--bar2));
+  border-bottom:1px solid var(--bar-line);user-select:none;
+  --onframe:var(--bar-on);--onframe-muted:var(--bar-muted);--onframe-faint:var(--bar-faint);
+  --onframe-line:var(--bar-line);--onframe-hover:var(--bar-hover);
+  --frame1:var(--bar1);--frame2:var(--bar2);--chip-bg:var(--bar-chip);
+}
+.seal{
+  width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:4px;
+  background:var(--seal);color:#F8F0E1;font-family:var(--ff-serif);font-weight:800;font-size:14.5px;line-height:1;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);
+}
+.brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:15px;letter-spacing:.15em;line-height:1;color:var(--onframe);white-space:nowrap;padding-left:.15em}
+.sepv{width:1px;height:14px;background:var(--onframe-line);flex:none}
+.subtitle{font-size:11.5px;letter-spacing:.08em;color:var(--onframe-muted);white-space:nowrap}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:3px;min-width:0;flex:none}
+.lock-pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;margin-right:4px;flex:none;
+  border:1px solid var(--onframe-line);border-radius:999px;background:var(--chip-bg);
+  color:var(--onframe-muted);font-size:11px;letter-spacing:.06em;white-space:nowrap;
+}
+.lock-pill svg{width:11px;height:11px;color:var(--gold);flex:none}
+.tb-btn.tb-pin{padding:0 7px}
+.tb-btn.tb-pin[aria-pressed="true"],.tb-btn.tb-pin[aria-pressed="true"]:hover{background:var(--seal);color:#F8F0E1}
+.tb-btn{
+  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;flex:none;
+  border:0;border-radius:6px;background:transparent;color:var(--onframe-muted);
+  font:500 11.5px/1 var(--ff-sans);letter-spacing:.05em;cursor:pointer;white-space:nowrap;
+}
+.tb-btn svg{width:13px;height:13px;flex:none}
+.tb-btn:hover{background:var(--onframe-hover);color:var(--onframe)}
+.winbtns{display:flex;align-items:center;gap:2px;margin-left:2px;color:var(--onframe-faint)}
+.winbtns button{width:24px;height:24px;display:grid;place-items:center;border:0;padding:0;border-radius:4px;background:transparent;color:inherit;cursor:default}
+.winbtns button:hover{color:var(--onframe-muted);background:var(--onframe-hover)}
+.winbtns button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.winbtns svg{width:10px;height:10px;display:block}
+
+/* ============ tabs ============ */
+.tabbar{
+  flex:none;display:flex;align-items:flex-end;height:40px;padding:0 12px;gap:2px;
+  background:var(--paper2);border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{
+  position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:35px;margin-bottom:-1px;
+  padding:0 8px 0 13px;border-radius:7px 7px 0 0;background:transparent;color:var(--muted);
+  font:500 12.5px/1 var(--ff-sans);letter-spacing:.02em;white-space:nowrap;cursor:pointer;user-select:none;
+  transition:background .12s, color .12s;
+}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab.on{background:var(--paper);color:var(--ink);font-weight:600}
+.tab.on::before{content:"";position:absolute;top:0;left:13px;right:13px;height:2px;border-radius:0 0 2px 2px;background:var(--seal)}
+.tab.dragging{opacity:.42}
+.tab.drag-over::after{content:"";position:absolute;left:0;top:7px;bottom:5px;width:2px;border-radius:1px;background:var(--gold)}
+.tab .badge{
+  display:none;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:var(--badge-bg);color:var(--badge-ink);font:600 10px/16px var(--ff-mono);text-align:center;letter-spacing:0;
+}
+.tab .badge.on{display:inline-block}
+.tab .tab-x{
+  width:16px;height:16px;display:grid;place-items:center;border:0;border-radius:50%;padding:0;
+  background:transparent;color:var(--muted);font:400 14px/1 var(--ff-sans);cursor:pointer;opacity:0;transition:opacity .12s, background .12s;
+}
+.tab:hover .tab-x,.tab.on .tab-x,.tab:focus-within .tab-x{opacity:.6}
+.tab .tab-x:hover{opacity:1;background:var(--hover);color:var(--seal)}
+.tab .tab-input{
+  width:7.2em;height:23px;padding:0 5px;border:1px solid var(--gold);border-radius:3px;outline:none;
+  background:var(--paper);color:var(--ink);font:600 12.5px var(--ff-sans);
+}
+.tab-add{
+  flex:none;width:28px;height:28px;margin:0 2px 3px 3px;display:grid;place-items:center;
+  border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;
+}
+.tab-add:hover{background:var(--hover);color:var(--ink)}
+.tab-add svg{width:12px;height:12px}
+.tabbar-end{margin-left:auto;align-self:center;flex:none;padding-left:12px;color:var(--muted);font-size:11px;letter-spacing:.05em;white-space:nowrap}
+
+/* ============ search ============ */
+.searchbar{
+  flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 18px;
+  background:var(--paper3);border-bottom:1px solid var(--line);
+}
+.searchbar>svg{width:14px;height:14px;flex:none;color:var(--seal)}
+.searchbar input{
+  flex:1 1 60px;min-width:40px;height:28px;padding:0;border:0;outline:none;background:transparent;
+  color:var(--ink);font:500 13px/1 var(--ff-sans);letter-spacing:.02em;
+}
+.searchbar input::placeholder{color:var(--faint)}
+.searchbar:focus-within{box-shadow:inset 0 -1px 0 rgba(var(--gold-rgb),.75)}
+.search-count{flex:none;font-family:var(--ff-mono);font-size:11px;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+.search-count.none{color:var(--seal-deep);font-family:var(--ff-sans);letter-spacing:.03em}
+.arrowbtn{width:24px;height:24px;flex:none;display:grid;place-items:center;border:0;border-radius:4px;padding:0;background:transparent;color:var(--muted);cursor:pointer}
+.arrowbtn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.arrowbtn:disabled{opacity:.3;cursor:default}
+.arrowbtn svg{width:11px;height:11px}
+.esc-key{
+  flex:none;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:transparent;
+  color:var(--muted);font:500 10.5px/18px var(--ff-mono);cursor:pointer;
+}
+.esc-key:hover{color:var(--ink);border-color:var(--muted)}
+
+/* ============ paper ============ */
+.paper-wrap{
+  position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  background-color:var(--paper);
+  background-image:radial-gradient(var(--dot) .6px, transparent .9px), linear-gradient(180deg,var(--sheen), transparent 34%);
+  background-size:4px 4px, auto;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.paper-wrap::-webkit-scrollbar{width:9px}
+.paper-wrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px;border:2px solid var(--paper)}
+.paper-wrap::-webkit-scrollbar-track{background:transparent}
+.watermark{
+  position:absolute;right:clamp(16px,5vw,60px);bottom:2px;z-index:0;
+  font-family:var(--ff-serif);font-weight:700;font-size:clamp(84px,11vw,132px);line-height:1;
+  color:var(--watermark);transform:rotate(-4deg);pointer-events:none;user-select:none;
+}
+/* ============ quick input bar ============ */
+.quickbar{
+  position:sticky;bottom:10px;z-index:4;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 5px;
+  margin-top:14px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);box-shadow:0 1px 0 rgba(0,0,0,.03);
+  max-width:100%;
+}
+.quick-label{font-size:10.5px;letter-spacing:.1em;color:var(--faint);margin-right:2px;user-select:none}
+.quickbtn{
+  height:24px;padding:0 8px;border:1px solid transparent;border-radius:4px;background:transparent;
+  color:var(--muted);font:500 11.5px/1 var(--ff-sans);letter-spacing:.02em;cursor:pointer;
+}
+.quickbtn:hover{color:var(--seal-deep);border-color:var(--line);background:var(--paper2)}
+.qsep{width:1px;height:14px;background:var(--line);margin:0 3px;flex:none}
+.quickbtn .q-ico{display:inline-block;width:11px;margin-right:3px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:11.5px}
+.quickbtn[data-fmt="i"] .q-ico{font-style:italic;font-weight:600}
+.quickbtn[data-fmt="s"] .q-ico{text-decoration:line-through}
+.quickcollapse{height:24px;padding:0 6px;margin-left:2px;border:0;border-radius:4px;background:transparent;color:var(--faint);font:500 10.5px/1 var(--ff-sans);letter-spacing:.04em;cursor:pointer}
+.quickcollapse:hover{color:var(--seal-deep);background:var(--paper2)}
+
+/* ============ status bar ============ */
+.status{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:30px;padding:3px 12px;background:var(--statusbg);border-top:1px solid var(--line);
+  color:var(--muted);font-size:11px;line-height:1.45;letter-spacing:.02em;white-space:nowrap;
+}
+/* 状态栏左侧提示加长——左侧按内容优先占宽，1100 默认窗口 zh/EN 完整显示 */
+.status-left{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.status-mid{flex:none;font-family:var(--ff-mono);font-size:11px;display:flex;align-items:center;gap:6px}
+.status-mid b{color:var(--ink);font-weight:600}
+.status-mid .sep{opacity:.45}
+.status-right{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.status-right .ssep{opacity:.4}
+.lockstate{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:0;color:var(--muted);font:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
+.lockstate:hover{color:var(--ink)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--jade);display:inline-block;flex:none}
+.lockstate.off .dot{background:var(--faint)}
+
+/* at the 720px minimum width the English titlebar (longer subtitle +
+   lock pill + window buttons) pushed the window controls off-screen. Drop the subtitle
+   below 860px in EN so the three window buttons stay fully clickable. */
+@media (max-width: 860px){
+  html[data-lang="en"] .titlebar .subtitle,
+  html[data-lang="en"] .titlebar .sepv{display:none}
+}
