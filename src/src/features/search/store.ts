@@ -1,5 +1,5 @@
 /**
- * 全局搜索：跨全部标签页的字面量、大小写不ensitive匹配与计数。
+ * 全局搜索：跨全部标签页的字面量、大小写不敏感匹配与计数。
  * 纯计算部分与 Vue 解耦；reactive `searchState` 由会话层刷新，SearchBar / TabStrip 读取。
  */
 import { reactive } from 'vue';
@@ -46,15 +46,33 @@ export function resetSearchState(): void {
 
 /** 单行内全部字面量命中（大小写不敏感、非重叠，与编辑器高亮同一算法）。 */
 export function searchHitsInText(text: string, query: string): Array<{ s: number; e: number }> {
-  const q = String(query ?? '').toLowerCase();
+  const rawQuery = String(query ?? '');
+  const q = rawQuery.toLowerCase();
   const out: Array<{ s: number; e: number }> = [];
   if (!q) return out;
-  const low = text.toLowerCase();
+  let low = text.toLowerCase();
+  // Lowercasing can change length (e.g. U+0130), so offsets need a map back to the original text.
+  let map: number[] | null = null;
+  if (low.length !== text.length) {
+    low = '';
+    map = [];
+    let offset = 0;
+    for (const ch of text) {
+      const lc = ch.toLowerCase();
+      low += lc;
+      for (let k = 0; k < lc.length; k++) map.push(offset);
+      offset += ch.length;
+    }
+  }
   let from = 0;
   while (from <= low.length - q.length) {
     const j = low.indexOf(q, from);
     if (j < 0) break;
-    out.push({ s: j, e: j + q.length });
+    if (map) {
+      out.push({ s: map[j], e: map[j + q.length - 1] + 1 });
+    } else {
+      out.push({ s: j, e: j + q.length });
+    }
     from = j + q.length;
   }
   return out;
@@ -64,7 +82,7 @@ export function searchHitsInText(text: string, query: string): Array<{ s: number
  * 跨标签页搜索：只搜 text 行（含划线旧行，不含分隔线），大小写不敏感，特殊字符按字面。
  * `tabs` 应按显示顺序传入（按显示顺序）。
  */
-// F-按标签页行数组引用缓存命中结果（query + 数组引用不变即复用）；
+// 按标签页行数组引用缓存命中结果（query + 数组引用不变即复用）；
 // docState 每次编辑只为当前标签页替换新数组，其他标签页无需每键重扫。
 const tabMatchesCache = new WeakMap<object, { query: string; matches: SearchMatch[] }>();
 

@@ -794,7 +794,7 @@ async function finalizeLock(reason: 'manual' | 'auto'): Promise<void> {
 }
 
 export async function lockNow(reason: 'manual' | 'auto' = 'manual'): Promise<void> {
-  // FE-2: never start a lock while a close pre-flight or any save-failure guard is active.
+  // never start a lock while a close pre-flight or any save-failure guard is active.
   if (authState.screen !== 'app' || locking || authState.busy || isCloseInFlight() || saveGuardState.open) return;
   locking = true;
   autoLock.stop();
@@ -982,8 +982,8 @@ export async function restoreBackupFromApp(
   if (authState.busy) return { ok: false, error: '' };
   authState.busy = true;
   authState.busyKey = '恢复中…';
-  // FE-14: stop autosave + cancel the debounce timer + invalidate in-flight saves
-  // before restore_backup replaces the vault (backend RV-4 serializes under session lock).
+  // stop autosave + cancel the debounce timer + invalidate in-flight saves
+  // before restore_backup replaces the vault (backend  serializes under session lock).
   pauseAutoSave();
   cancelPendingSavesForRestore();
   try {

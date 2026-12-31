@@ -30,7 +30,7 @@ afterEach(() => {
   setLang('zh');
 });
 
-describe('D-069 FE-11 / FE-16 model metadata (TC-311 / TC-316)', () => {
+describe('model metadata', () => {
   it('pasteTextAt remaps prefix/suffix styles on a split line (TC-311)', () => {
     const lines = [textLine('abcdef')];
     lines[0].styles = [
@@ -91,7 +91,7 @@ describe('D-069 FE-11 / FE-16 model metadata (TC-311 / TC-316)', () => {
   });
 });
 
-describe('D-069 FE-12 shortcut parse (TC-312)', () => {
+describe('shortcut parse', () => {
   it('records, normalizes and matches trailing plus combos', () => {
     const ev = { key: '+', ctrlKey: true, metaKey: false, altKey: false, shiftKey: true };
     const combo = comboFromEvent(ev as KeyboardEvent);
@@ -123,7 +123,7 @@ describe('data-dir error key precedence', () => {
   });
 });
 
-describe('D-069 FE-8 save error i18n (TC-308)', () => {
+describe('save error i18n', () => {
   it('maps known backend errors to dictionary keys and leaves unknown messages raw', () => {
     expect(saveErrorKey(new BridgeError('IO', '文件读写失败：账册文件已变化，请重新解锁'))).toBe(
       '账册文件已变化，请重新解锁',
@@ -157,7 +157,7 @@ describe('D-069 FE-8 save error i18n (TC-308)', () => {
     expect(el.text()).toContain('Save failed');
   });
 
-  it('RV-11 data-dir error messages have zh/en dictionary entries', () => {
+  it('data-dir error messages have zh/en dictionary entries', () => {
     setLang('en');
     for (const key of DATA_DIR_ERROR_KEYS) {
       expect(dictionaries.zh[key]).toBeTruthy();
@@ -167,7 +167,7 @@ describe('D-069 FE-8 save error i18n (TC-308)', () => {
   });
 });
 
-describe('D-069 FE-10 IME composing guards (TC-310)', () => {
+describe('IME composing guards', () => {
   it('SearchBar ignores Enter/Escape keydown while composing', async () => {
     const w = mount(SearchBar);
     wrappers.push(w);
@@ -245,7 +245,7 @@ describe('D-069 FE-10 IME composing guards (TC-310)', () => {
   });
 });
 
-describe('D-069 FE-13 focus trap (TC-313)', () => {
+describe('focus trap', () => {
   interface Case {
     name: string;
     make: () => VueWrapper;

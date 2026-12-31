@@ -62,7 +62,7 @@ export function comboFromEvent(e: ShortcutKeyEventLike): string {
 }
 
 /**
- * FE-12: shared shortcut parser for recording, validation and keyboard-event matching.
+ * shared shortcut parser for recording, validation and keyboard-event matching.
  * Handles a trailing `+` key (`Ctrl++`, `Ctrl+Shift++`) without splitting it away.
  */
 export function parseShortcutCombo(raw: string): { key: string; mods: ('Ctrl' | 'Alt' | 'Shift')[] } | null {

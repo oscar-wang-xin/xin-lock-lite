@@ -295,7 +295,7 @@ pub fn update_window_config(
 ) -> Result<ConfigLoadResult, AppError> {
     let _guard = lock_config_write();
     let loaded = load_config(data_dir);
-    // RV-12e：磁盘 config.json 损坏时以默认设置为底合并窗口字段并写回；stderr 记一行。
+    // 磁盘 config.json 损坏时以默认设置为底合并窗口字段并写回；stderr 记一行。
     if loaded.recovered {
         eprintln!(
             "[xin-lock] 配置文件已损坏，已恢复默认设置（窗口状态将按默认配置写回）：{}",
@@ -817,7 +817,7 @@ mod tests {
         assert_eq!(disk.window, last_window);
     }
 
- // ---- RV-12e：损坏 config 时 update_window_config 回退默认并写回（stderr 记一行） ----
+ // ---- corrupt config: update_window_config falls back to defaults and rewrites it ----
 
     #[test]
     fn update_window_config_recovers_corrupt_file_rv12e() {

@@ -125,6 +125,10 @@ describe('W3b search engine (pure)', () => {
       { s: 2, e: 4 },
     ]);
     expect(searchHitsInText('abc', '')).toEqual([]);
+    // U+0130 lowercases to two code units; offsets must still refer to the original string.
+    expect(searchHitsInText('aİb', 'b')).toEqual([{ s: 2, e: 3 }]);
+    expect(searchHitsInText('aİb', 'İ')).toEqual([{ s: 1, e: 2 }]);
+    expect(searchHitsInText('İ', 'i')).toEqual([{ s: 0, e: 1 }]);
     expect(searchVaultTabs(makeDoc().tabs, '').total).toBe(0);
   });
 

@@ -63,7 +63,7 @@ fn is_false(b: &bool) -> bool {
     !*b
 }
 
-/// 整库明文文档。`customQuick` 为可选的不透明 JSON（具体形状由 定），随 vault 一起加密。
+/// 整库明文文档。`customQuick` 为可选的不透明 JSON（具体形状由前端定义），随 vault 一起加密。
 ///
 /// 无损策略：`extra` 通过 `#[serde(flatten)]` 收集所有未识别的顶层键（值原样、相对顺序保留），
 /// 写回时追加在已知字段之后；已知字段顺序固定为 schema / tabs / activeTabId / updatedAt / customQuick。

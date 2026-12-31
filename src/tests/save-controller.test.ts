@@ -801,7 +801,7 @@ describe('W6 MockBridge additions', () => {
     expect(mock.state.windowCloseCalls).toBe(2);
   });
 
-  it('FE-14: cancelPendingSavesForRestore invalidates an in-flight save and reschedules when released', async () => {
+  it('cancelPendingSavesForRestore invalidates an in-flight save and reschedules when released', async () => {
     vi.useFakeTimers();
     const mock = await startApp('orig');
     mock.state.saveDelayMs = 500;

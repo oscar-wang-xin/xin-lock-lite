@@ -702,7 +702,7 @@ export class XinEditor {
     ];
   }
 
-  /** True when a non-structural transaction fully covers at least one divider line (FE-5). */
+  /** True when a non-structural transaction fully covers at least one divider line. */
   private transactionCrossesDivider(state: EditorState, tr: Transaction): boolean {
     if (!tr.docChanged) return false;
     const lines = state.field(linesField);
@@ -837,7 +837,7 @@ export class XinEditor {
       if (tr.annotation(structuralAnn)) structural = true;
       if (tr.annotation(undoRedoAnn)) undoRedo = true;
     }
-    // FE-5: a selection delete/replace that fully covers a divider line is a structural
+    // a selection delete/replace that fully covers a divider line is a structural
     // operation (linesField rebuilds the merged text lines via applyChangeToLines).
     if (!structural && !undoRedo && update.docChanged) {
       for (const tr of update.transactions) {
@@ -847,7 +847,7 @@ export class XinEditor {
     if (structural) {
       const hadTypingCommit = this.typingTimer !== null;
       this.cancelTypingTimer();
-      // FE-1: keep the pre-operation typed text as its own undo step so one undo only
+      // keep the pre-operation typed text as its own undo step so one undo only
       // removes the structural operation (Enter / format / divider / paste / setLines).
       if (hadTypingCommit) this.history.commit(update.startState.field(linesField));
       this.history.commit(lines);

@@ -63,7 +63,7 @@ let epoch = 0;
 let pendingDuringFlight = false;
 /** while a prepared recovery-key rotation is being shown, block all non-forced saves. */
 let rotationHold = false;
-/** FE-4: revision + doc fingerprint captured when the rotation hold started. */
+/** revision + doc fingerprint captured when the rotation hold started. */
 let rotationHoldRevision = -1;
 let rotationHoldFingerprint = '';
 
@@ -83,7 +83,7 @@ export function formatLocalTimeHms(iso: string | null | undefined, fallback: Dat
 }
 
 /**
- * Map a save_vault error to a dictionary key (FE-8). Prefers stable error codes and
+ * Map a save_vault error to a dictionary key. Prefers stable error codes and
  * known Chinese backend messages so English UI never leaks untranslated Chinese; the
  * raw message is returned only for genuinely unknown errors (StatusBar uses tDynamic).
  */
@@ -296,8 +296,8 @@ export function resumeAutoSave(): void {
 }
 
 /**
- * FE-14: cancel the 800 ms debounce timer and invalidate any in-flight save_vault before
- * the backup restore replaces the vault on disk (the backend session lock in RV-4
+ * cancel the 800 ms debounce timer and invalidate any in-flight save_vault before
+ * the backup restore replaces the vault on disk (the backend session lock in 
  * serializes the actual writes).
  */
 export function cancelPendingSavesForRestore(): void {
@@ -346,7 +346,7 @@ export function noteRotationCommitted(): void {
     JSON.stringify(session.getDoc()) === rotationHoldFingerprint;
   revision += 1;
   if (!unchanged) {
-    // FE-4: edits happened while the new key was displayed; do not mark them saved.
+    // edits happened while the new key was displayed; do not mark them saved.
     // Keep dirty so releaseSavesForRotation() schedules a fresh save.
     if (session.isDirty() && saveState.status !== 'failed') saveState.status = 'dirty';
     return;

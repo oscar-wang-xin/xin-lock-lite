@@ -566,7 +566,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path, guard: &mut CopyGuard) -> Result<(
         if name == LOCK_FILENAME || name == VAULT_TMP_FILENAME {
             continue;
         }
-        // RV-12b：复制时跳过遗留备份临时文件。
+        // 复制时跳过遗留备份临时文件。
         if name.to_str().is_some_and(is_backup_tmp_name) {
             continue;
         }
@@ -589,7 +589,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path, guard: &mut CopyGuard) -> Result<(
 }
 
 /// 账册文件 header 是否有效（magic / header JSON / payload 至少含 tag；不解 payload）。
-/// RV-6 / 用于 Adopted 校验与损坏默认目录判定。
+/// 用于 Adopted 校验与损坏默认目录判定。
 fn vault_header_valid(vault_file: &Path) -> bool {
     vault_file.is_file() && read_header_from_file(vault_file).is_ok()
 }
@@ -1225,7 +1225,7 @@ fn old_backup_path(dest: &Path) -> PathBuf {
 /// 用 `tmp` 覆盖 `dest`（同卷原子替换）：
 /// 1. `rename(tmp, dest)`（Windows 上即 `MoveFileExW(MOVEFILE_REPLACE_EXISTING)`）；
 /// 2. 失败则 Windows `ReplaceFileW`；
-/// 3. 再失败则安全兜底（RV-5）：先把 `dest` 移到 `dest.old-<pid>-<nanos>`，再把 `tmp` 移到 `dest`；
+/// 3. 再失败则安全兜底：先把 `dest` 移到 `dest.old-<pid>-<nanos>`，再把 `tmp` 移到 `dest`；
 ///    成功删除 `.old-*`（无残留），失败把 `.old-*` 移回 `dest`（主文件不消失）并返回错误。
 fn replace_file_with<R, W>(
     tmp: &Path,
@@ -1400,7 +1400,7 @@ fn backup_ts_to_rfc3339(ts: &str) -> String {
 }
 
 /// 从给定序号起挑选不冲突的备份路径（同毫秒冲突加 `-1`、`-2`…）。
-/// RV-12a：序号用 `checked_add`，到达 `u32::MAX` 仍冲突则报错，避免死循环。
+/// 序号用 `checked_add`，到达 `u32::MAX` 仍冲突则报错，避免死循环。
 fn next_backup_path_from(
     backups_dir: &Path,
     now: OffsetDateTime,
@@ -1479,7 +1479,7 @@ pub fn prune_backups(data_dir: &Path, protect: Option<&Path>) -> Result<usize, A
         }
         let name = entry.file_name();
         let Some(name) = name.to_str() else { continue };
-        // RV-12b：清理遗留的备份临时文件。
+        // 清理遗留的备份临时文件。
         if is_backup_tmp_name(name) {
             let _ = fs::remove_file(entry.path());
             continue;
@@ -1725,7 +1725,7 @@ fn restore_main_from_backup(data_dir: &Path, backup: &Path) -> Result<(), AppErr
 }
 
 /// 恢复备份时写主文件：不额外备份当前主文件（调用方已先行留底），原子替换。
-/// `protect`：本次留底备份路径（RV-7，prune 时保护）。
+/// `protect`：本次留底备份路径（，prune 时保护）。
 pub fn write_main_atomic(
     data_dir: &Path,
     bytes: &[u8],
@@ -2299,7 +2299,7 @@ mod tests {
         assert_eq!(fs::read(target2.join("note.txt")).unwrap(), b"keep");
         assert!(backups_dir(&target2).is_dir());
 
-        // Adopted：已有有效 vault.xinlock（RV-11）→ 不复制不覆盖不合并；写指针；不建 backups
+        // Adopted：已有有效 vault.xinlock→ 不复制不覆盖不合并；写指针；不建 backups
         let adopted = tmp.path().join("adopted");
         fs::create_dir_all(&adopted).unwrap();
         let adopted_vault = sample_vault();
@@ -3014,7 +3014,7 @@ mod tests {
             .to_str()
             .unwrap()
             .ends_with("-2.xinlock"));
-        // RV-12a：序号到 u32::MAX 仍冲突 → 报错不死循环
+        // 序号到 u32::MAX 仍冲突 → 报错不死循环
         let max_path = dir.join(backup_filename(dt, u32::MAX));
         fs::write(&max_path, b"x").unwrap();
         let err = next_backup_path_from(dir, dt, u32::MAX).unwrap_err();
@@ -3366,7 +3366,7 @@ mod tests {
         assert!(leftovers2.is_empty(), "失败后不得残留 .old-*");
     }
 
-// ---- RV-6 / copy_data_to 原子 + 冲突拒绝（/ ） ----
+// ---- copy_data_to: atomic copy + conflict rejection ----
 
     #[test]
     fn copy_data_to_atomic_and_rejects_conflicts_rv6_rv11() {
@@ -3515,7 +3515,7 @@ mod tests {
         assert_eq!(fs::read(vault_path(&legacy)).unwrap(), legacy_bytes);
     }
 
- // ---- RV-7 / RV-12b：prune 保护新备份 + 清理遗留 tmp（/ ） ----
+ // ---- prune: protect the latest backup and clean leftover tmp files ----
 
     #[test]
     fn prune_protects_fresh_backup_when_clock_rolled_back_rv7() {

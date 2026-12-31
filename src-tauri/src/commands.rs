@@ -57,7 +57,7 @@ pub struct CreateResult {
     pub kdf: KdfInfo,
 }
 
-// RV-12c：Debug 不暴露明文 doc / 恢复密钥。
+// Debug 不暴露明文 doc / 恢复密钥。
 impl fmt::Debug for CreateResult {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("CreateResult")
@@ -335,7 +335,7 @@ impl AppState {
         self.dir_snapshot().path
     }
 
-    /// RV-12d：首次启动尚未确认数据目录前，禁止创建 / 解锁账册（仅防御；正常流程先走
+    /// 首次启动尚未确认数据目录前，禁止创建 / 解锁账册（仅防御；正常流程先走
     /// `confirm_first_run_data_dir`）。返回明确错误而不是在未建目录上误判。
     fn ensure_dir_ready(&self) -> Result<(), AppError> {
         if self.dir_snapshot().first_run {
@@ -938,6 +938,12 @@ impl AppState {
             true,
             pending.new_doc,
         ));
+        {
+            let _serial = self.lock_guard_mutex();
+            if let Err(e) = lock_guard::clear(&self.dir_snapshot().path) {
+                eprintln!("lock-guard clear failed: {e}");
+            }
+        }
         drop(guard);
         Ok(CommitRecoveryResult {
             generation: new_generation,
@@ -1045,8 +1051,8 @@ impl AppState {
         )?;
         let generation = session.generation;
         session.set_doc(doc);
-        drop(guard);
         self.clear_pending_rotation();
+        drop(guard);
         Ok(SaveResult {
             updated_at: now,
             generation,
@@ -1055,7 +1061,8 @@ impl AppState {
 
     /// 锁定：清空会话（DEK 随 `Zeroizing` drop 清零）并丢弃待确认的恢复密钥轮换。
     pub fn lock_vault(&self) {
-        *self.lock_session() = None;
+        let mut guard = self.lock_session();
+        *guard = None;
         self.clear_pending_rotation();
     }
 
@@ -2839,7 +2846,7 @@ mod tests {
         assert!(state2._lock.lock().unwrap().is_some());
         assert!(storage::lock_path(&target).is_file());
 
-        // adopted：目标已有有效账册（RV-11）→ mode adopted，状态切到目标，不创建 backups
+        // adopted：目标已有有效账册→ mode adopted，状态切到目标，不创建 backups
         let default3 = tmp.path().join("docs3").join("xin-lock").join("data");
         let ptr3 = tmp.path().join("roaming3").join("XIN-LOCK");
         let target3 = tmp.path().join("adopted");
@@ -2986,6 +2993,7 @@ mod tests {
         let (_tmp, state, old_rec) = state_with_vault();
         let before = std::fs::read(storage::vault_path(&state.data_dir())).unwrap();
         let backups_before = state.list_backups().unwrap().len();
+        std::fs::write(lock_guard::lock_guard_path(&state.data_dir()), b"{}").unwrap();
 
         let prepared = state.regenerate_recovery_key("pw", fast()).unwrap();
         let committed = state
@@ -3003,6 +3011,10 @@ mod tests {
             "commit 前旧主文件应进入 backups 目录"
         );
         assert_eq!(vault::parse_container(&after).unwrap().header.generation, 2);
+        assert!(
+            !lock_guard::lock_guard_path(&state.data_dir()).exists(),
+            "commit 成功后应清除旧的失败计数"
+        );
 
         // 旧恢复密钥失效，新恢复密钥有效，主密码仍可用
         assert_eq!(
@@ -3592,7 +3604,7 @@ mod tests {
         assert_eq!(unlocked.doc, expected, "恢复重置期间保存的编辑不得丢失");
     }
 
- // ---- RV-12c：结果结构 Debug 脱敏 ----
+ // ---- result structs redact sensitive fields in Debug ----
 
     #[test]
     fn result_debug_redacts_doc_and_recovery_key_rv12c() {
@@ -3639,7 +3651,7 @@ mod tests {
         );
     }
 
- // ---- RV-12d：first_run 未确认防御 ----
+ // ---- reject create/unlock before the first-run data directory is confirmed ----
 
     #[test]
     fn first_run_unconfirmed_blocks_create_and_unlock_rv12d() {

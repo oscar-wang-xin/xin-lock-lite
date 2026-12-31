@@ -53,7 +53,7 @@ export interface SaveGuardOptions {
 }
 
 let current: SaveGuardOptions | null = null;
-/** True while a title-bar × / window-close pre-flight or guard flow is active (FE-2). */
+/** True while a title-bar × / window-close pre-flight or guard flow is active. */
 let closing = false;
 
 export function isCloseInFlight(): boolean {
@@ -61,7 +61,7 @@ export function isCloseInFlight(): boolean {
 }
 
 export function openSaveGuard(opts: SaveGuardOptions): void {
-  // FE-2: never overwrite an already-open guard (a second lock/close intent is ignored).
+  // never overwrite an already-open guard (a second lock/close intent is ignored).
   if (current || saveGuardState.open) return;
   current = opts;
   saveGuardState.open = true;

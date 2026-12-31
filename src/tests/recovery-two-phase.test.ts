@@ -482,7 +482,7 @@ describe('D-048 RecoveryModal two-phase flow', () => {
     expect(isRotationHoldActive()).toBe(false);
     expect(session.isDirty()).toBe(false);
 
-    // FE-4: edits made while the key was displayed are NOT marked saved by commit;
+    // edits made while the key was displayed are NOT marked saved by commit;
     // the hold keeps them dirty, and releasing the hold schedules a fresh save.
     holdSavesForRotation();
     session.setDoc(mkDoc('changed-after-display'), { clean: false });

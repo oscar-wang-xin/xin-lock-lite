@@ -33,7 +33,7 @@ async function docText(page: Page): Promise<string> {
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
-test('D-069 FE-1 (TC-301): type then immediate Enter → Ctrl+Z only removes Enter', async ({ page }) => {
+test('type then immediate Enter → Ctrl+Z only removes Enter', async ({ page }) => {
   const errors = collectErrors(page);
   const appErrors = await openApp(page);
   expect(appErrors).toEqual([]);
@@ -50,7 +50,7 @@ test('D-069 FE-1 (TC-301): type then immediate Enter → Ctrl+Z only removes Ent
   expect(errors).toEqual([]);
 });
 
-test('D-069 FE-5 (TC-305): cross-divider selection delete and Ctrl+A replace are structural + single undo', async ({
+test('cross-divider selection delete and Ctrl+A replace are structural + single undo', async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -88,7 +88,7 @@ test('D-069 FE-5 (TC-305): cross-divider selection delete and Ctrl+A replace are
   expect(errors).toEqual([]);
 });
 
-test('D-069 FE-2/FE-3 (TC-302/TC-303): close-save guard blocks lock/shortcuts, cancel resets close flow', async ({
+test('close-save guard blocks lock/shortcuts, cancel resets close flow', async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -130,7 +130,7 @@ test('D-069 FE-2/FE-3 (TC-302/TC-303): close-save guard blocks lock/shortcuts, c
   expect(errors).toEqual([]);
 });
 
-test('D-069 FE-3 (TC-303): drawer overlay blocks Ctrl+T / Ctrl+Z / Ctrl+B / Ctrl+S / lock shortcut', async ({
+test('drawer overlay blocks Ctrl+T / Ctrl+Z / Ctrl+B / Ctrl+S / lock shortcut', async ({
   page,
 }) => {
   const errors = collectErrors(page);

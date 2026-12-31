@@ -1,5 +1,5 @@
 /**
- * FE-13: shared modal focus trap — Tab / Shift+Tab cycle inside the dialog,
+ * shared modal focus trap — Tab / Shift+Tab cycle inside the dialog,
  * initial focus on mount, and focus restoration to the opener on unmount.
  * Escape handling stays with each modal (it may be disabled while busy).
  */

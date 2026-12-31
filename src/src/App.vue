@@ -317,7 +317,7 @@ function onKeydown(e: KeyboardEvent): void {
     return;
   }
   if (screen.value !== 'app') return;
-  // FE-3: blocking overlays own keyboard handling (including save / lock shortcuts).
+  // blocking overlays own keyboard handling (including save / lock shortcuts).
   if (document.querySelector('.drawer.open, .modal-mask')) return;
   if (matchShortcut(e, 'Ctrl+S')) {
     e.preventDefault();

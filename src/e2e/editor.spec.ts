@@ -320,7 +320,7 @@ test.describe('W2 编辑器 · 菜单 / 快捷输入 / 自定义', () => {
     await expect.poll(() => toastText(page)).toContain('已插入「AI 配置」模版');
     await page.screenshot({ path: `${SHOTS}/03-ai-template.png` });
 
- // FE-1 (): structural template insertion within the typing-commit window keeps
+ // Structural template insertion within the typing-commit window keeps
     // the typed "/ai" as its own undo step, so one undo only removes the template.
     await page.keyboard.press('Control+z');
     s = await state(page);

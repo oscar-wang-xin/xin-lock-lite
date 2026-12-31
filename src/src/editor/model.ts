@@ -471,7 +471,7 @@ export function pasteTextAt(lines: Line[], from: number, to: number, rawText: st
   const firstIsDivider = parts[0].trim() === '---' && before.trim() === '' && parts.length > 1;
   const firstLine: Line = firstIsDivider ? dividerLine() : textLine(before + parts[0]);
   if (!firstIsDivider && line.old) firstLine.old = true;
-  // FE-11: remap the split line's styles onto the kept prefix/suffix fragments.
+  // remap the split line's styles onto the kept prefix/suffix fragments.
   const origStyles = getStyles(line);
   if (!firstIsDivider && origStyles.length) {
     const mapped: StyleSpan[] = [];

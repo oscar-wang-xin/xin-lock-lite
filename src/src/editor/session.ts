@@ -279,7 +279,7 @@ function handleGlobalKeydown(e: KeyboardEvent): void {
     if (!hadMenu && searchState.query) clearSearch();
     return;
   }
-  // FE-3: blocking overlays own keyboard handling; document-level shortcuts must not fire.
+  // blocking overlays own keyboard handling; document-level shortcuts must not fire.
   // Swallow editor-style Ctrl/Meta chords on non-editable overlay controls so the
   // webview's native contenteditable undo/redo cannot reach the document behind the
   // overlay; overlay inputs keep their own native editing keys.

@@ -250,7 +250,7 @@ function vaultLineKey(kind: string, text: string): string {
 }
 
 /**
- * FE-16: align the new model lines against the previous persisted lines by exact
+ * align the new model lines against the previous persisted lines by exact
  * kind+text matches (LCS), pairing leftover gap lines in order as in-place edits.
  * This keeps per-line metadata (id / createdAt / extra / unknown styles) attached to
  * the right line when lines are inserted or deleted above it.

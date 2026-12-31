@@ -5,7 +5,7 @@
 <h1 align="center">xin-lock-lite</h1>
 
 <p align="center">
-  完全离线的本地加密记事本桌面应用<br>
+  记录密码与 API Key 的本地加密记事本<br>
   XIN-LOCK 鑫锁 · 数据只保存在你的电脑上
 </p>
 
@@ -24,18 +24,21 @@
 
 ## 简介
 
-xin-lock-lite（应用内名称：**XIN-LOCK 鑫锁**）是一款 Windows 桌面记事本。你的账册内容会先用主密码加密，再保存到本机磁盘。
+xin-lock-lite（应用内名称：**XIN-LOCK 鑫锁**）是一款专为 Windows 打造的本地加密密码记事本，用来记录日益增多的网站密码、各类 API Key 与账号信息。
 
-软件不需要注册账号，不需要联网，也不会向任何服务器发送数据。主密码只由你自己记住，**软件不会保存主密码，也不会把它写入任何文件**；每次解锁时由你输入主密码，临时计算解密所需的密钥。
+它像一个随手可用的纸质笔记本：按标签页整理，逐行记录，支持行首标签、删除线、查找替换和快捷输入。区别在于，保存之前内容会先用你的主密码加密，并且始终只留在本机。
 
-请妥善保管好主密码或恢复密钥。如果忘记主密码，可以使用恢复密钥重置；两者都丢失后将无法解密账册。
+不需要注册账号，不需要联网，也不会向任何服务器发送数据。主密码只由你自己记住，**软件不会保存主密码，也不会把它写入任何文件**；每次解锁时由你输入主密码，临时计算解密所需的密钥。
+
+> 它是一款本地密码记事本，不提供浏览器自动填充或云端同步。请妥善保管主密码或恢复密钥：忘记主密码可以用恢复密钥重置，两者都丢失后将无法解密账册。
 
 ## 功能
 
 | 功能 | 说明 |
 | --- | --- |
-| 纸质风格编辑器 | 支持行首标签、删除线、行号、查找替换和快捷输入栏 |
-| 多标签页 | 支持多个页签、重命名、关闭确认和页签搜索 |
+| 密码与密钥记录 | 一个加密账册集中保存网站密码、API Key、访问令牌和账号备注 |
+| 纸质风格编辑器 | 行首标签、删除线、行号、查找替换与快捷输入栏，记录起来像写字一样自然 |
+| 多标签页 | 用不同页签分隔工作与个人账号，支持重命名、关闭确认和页签搜索 |
 | 本地加密存储 | 使用主密码解锁；忘记主密码时可用恢复密钥重置 |
 | 自动锁定 | 空闲后自动锁定；锁屏期间限制连续输错密码 |
 | 滚动备份 | 每次保存自动保留最近 2 份备份，可从备份恢复 |
@@ -72,28 +75,30 @@ Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
 
 ## 数据与隐私
 
-所有数据都保存在本机的数据目录中，默认位置为 `<文档>\xin-lock\data`（即 `C:\Users\<用户名>\Documents\xin-lock\data`）。你也可以在首次启动时选择目录，或通过环境变量 `XIN_LOCK_DATA_DIR` 指定。
+所有数据都保存在本机的数据目录中，默认位置为 `<文档>\xin-lock\data`（即 `C:\Users\<用户名>\Documents\xin-lock\data`）。首次启动时可以选择其他目录，也可以通过 `XIN_LOCK_DATA_DIR` 环境变量指定。
 
 ```text
 vault.xinlock      当前账册（加密文件）
 backups/           最近 2 份滚动备份
-config.json        明文设置（主题、字体、字号等，不含账册内容或密码）
+config.json        明文设置（主题、字体、字号等；不含账册内容和密码）
 lock-guard.json    锁屏失败次数与冷却状态
 ```
 
-数据目录可以直接复制到另一台电脑进行迁移。卸载程序不会删除你的账册数据。
+- **升级与覆盖安装**不会删除账册，也不会重置你的设置。
+- **卸载程序**会询问是否同时删除数据文件，默认保留。选择保留时，重新安装后可继续用原主密码或恢复密钥解锁；选择删除时，会一并移除账册、备份与设置。
+- 将整个数据目录复制到另一台电脑，即可迁移你的账册。
 
-### 加密说明
+### 加密方式
 
-- 解锁时，主密码经过 Argon2id 处理，再通过 HKDF-SHA256 派生解密所需的密钥。
-- 账册正文使用 XChaCha20-Poly1305 进行认证加密（文件格式为 XLK2），内容被篡改或损坏时能够检测出来。
-- 恢复密钥使用 Crockford Base32 编码，并带有 CRC 校验。
-- 内存中的密钥与派生数据在使用完毕后会尽快清零。
-- 密码学算法使用成熟的 RustCrypto 库实现，不自行设计或实现加密算法。
+- 解锁时，主密码通过 Argon2id 与 HKDF-SHA256 派生出解密所需的密钥。
+- 账册内容使用 XChaCha20-Poly1305 进行认证加密（XLK2 容器格式），可以检测篡改与损坏。
+- 恢复密钥采用带 CRC 校验的 Crockford Base32 编码。
+- 密钥与派生材料在不再需要时会尽快从内存中清除。
+- 加密实现使用成熟的 RustCrypto 库，不包含自创密码算法。
 
 ## 开发与构建
 
-需要 Node.js、pnpm、Rust 1.92+ 以及 Tauri 2 构建环境（Windows 下还需要 NSIS 工具链）。
+需要 Node.js、pnpm、Rust 1.92+ 以及 Tauri 2 工具链（Windows 上还需 NSIS）。
 
 ```bash
 # 安装前端依赖
@@ -106,22 +111,22 @@ pnpm dev
 # 构建前端
 pnpm build
 
-# 在仓库根目录运行桌面开发/构建（使用项目内置的 Tauri CLI）
+# 在仓库根目录运行桌面端开发/构建（使用项目自带的 Tauri CLI）
 src\node_modules\.bin\tauri.cmd dev
 src\node_modules\.bin\tauri.cmd build
-# 如果已安装 cargo-tauri，也可以使用：cargo tauri dev / cargo tauri build
+# 如已安装 cargo-tauri，也可使用：cargo tauri dev / cargo tauri build
 ```
 
 ### 测试
 
 ```bash
-# 前端类型检查、单元测试、对比度检查
+# 前端类型检查、单元测试与对比度检查
 cd src
 pnpm typecheck
 pnpm test
 pnpm check:contrast
 
-# 端到端测试（需要 Playwright 浏览器）
+# 端到端测试（需要安装 Playwright 浏览器）
 pnpm test:e2e
 
 # Rust 测试
@@ -131,7 +136,7 @@ cargo test
 
 ### 生成主题变量
 
-主题变量由 `src/src/themes/themes.ts` 生成到 `src/src/styles/tokens.css`：
+主题变量从 `src/src/themes/themes.ts` 生成到 `src/src/styles/tokens.css`：
 
 ```bash
 cd src
@@ -143,20 +148,20 @@ pnpm gen:tokens
 ```text
 assets/            README 截图
 src/               前端（Vue 3 + TypeScript + Vite）
-  src/editor/      编辑器模型与界面渲染
-  src/features/    认证、设置、恢复、保存、搜索等功能
+  src/editor/      编辑器模型与渲染
+  src/features/    认证、设置、恢复、保存与搜索
   src/themes/      主题与对比度检查
   src/ui/          界面组件
   tests/           前端单元测试
   e2e/             Playwright 端到端测试
 src-tauri/         Rust 后端（Tauri 命令、加密、存储、窗口）
-dist/              v0.1.0 发布包
+dist/              v0.1.0 发布文件
 ```
 
 ## 参与贡献
 
-欢迎通过 Issue 反馈问题或提出建议，也可以通过 Pull Request 提交改进。提交代码前请确认类型检查、前端测试、Rust 测试和端到端测试均已通过。
+欢迎提交 Issue 和 Pull Request。提交改动前，请确保类型检查、前端测试、Rust 测试和端到端测试全部通过。
 
 ## 许可证
 
-本项目基于 [Apache-2.0](LICENSE) 许可证开源。
+基于 [Apache-2.0](LICENSE) 许可开源。

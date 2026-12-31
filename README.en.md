@@ -5,7 +5,7 @@
 <h1 align="center">xin-lock-lite</h1>
 
 <p align="center">
-  A fully offline, locally encrypted notebook for Windows<br>
+  A local encrypted notebook for your passwords and API keys<br>
   XIN-LOCK · your data stays on your computer
 </p>
 
@@ -24,18 +24,21 @@
 
 ## Overview
 
-xin-lock-lite (shown in the app as **XIN-LOCK**) is a desktop notebook for Windows. Your notebook contents are encrypted with your master password before being saved to your local disk.
+xin-lock-lite (shown in the app as **XIN-LOCK**) is a local encrypted password notebook for Windows. It is made for the growing collection of website passwords, API keys, and account details you need to keep track of.
+
+It works like a paper notebook you can reach for anytime: organize with tabs, write line by line, and use line tags, strike-through, find & replace, and quick input. The difference is that everything is encrypted with your master password before it is saved, and it never leaves your computer.
 
 No account or internet connection is required, and the app never sends your data to any server. Your master password is kept only in your memory: **the app never saves it and never writes it to any file**. Each time you unlock the app, you enter your master password and the app derives the keys needed to decrypt your notebook.
 
-Keep your master password or recovery key safe. If you forget your master password, you can reset it with the recovery key. If both are lost, the notebook cannot be decrypted.
+> This is a local password notebook, not a browser autofill extension or cloud sync service. Keep your master password or recovery key safe: if you forget your master password, you can reset it with the recovery key; if both are lost, the notebook cannot be decrypted.
 
 ## Features
 
 | Feature | Description |
 | --- | --- |
+| Passwords & keys | Keep website passwords, API keys, access tokens, and account notes in one encrypted notebook |
 | Paper-like editor | Line tags, strike-through, line numbers, find & replace, and a quick input bar |
-| Multiple tabs | Multiple notebook tabs, rename, close confirmation, and tab search |
+| Multiple tabs | Separate work and personal accounts, with rename, close confirmation, and tab search |
 | Local encrypted storage | Unlock with a master password; reset it with a recovery key if forgotten |
 | Auto-lock | Locks automatically when idle and limits repeated failed password attempts while locked |
 | Rolling backups | Keeps the latest 2 backups on every save, with restore support |
@@ -81,7 +84,9 @@ config.json        plaintext settings (theme, font, size, etc.; no notebook cont
 lock-guard.json    lock-screen failed-attempt count and cooldown state
 ```
 
-You can copy the data directory to another computer to migrate your notebook. Uninstalling the app does not delete your notebook data.
+- **Upgrades and reinstalls** keep your notebook and settings intact.
+- **Uninstalling** asks whether to delete your data files, and keeps them by default. If you keep them, simply reinstall and unlock with your original master password or recovery key. If you choose to delete them, the notebook, backups, and settings are removed together.
+- Copy the entire data directory to another computer to migrate your notebook.
 
 ### Encryption
 

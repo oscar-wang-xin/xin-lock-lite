@@ -555,7 +555,7 @@ impl WindowStateTracker {
         g.current.clone()
     }
 
-/// RV-2 / 启用（或切换）窗口状态落盘的数据目录并立即持久化当前几何。
+/// 启用（或切换）窗口状态落盘的数据目录并立即持久化当前几何。
     /// 首次选择确认后调用；挂起期间内存中的最新几何也在此落盘。
     pub fn set_data_dir(&self, data_dir: PathBuf) {
         let _persist_guard = self.shared.lock_persist();
