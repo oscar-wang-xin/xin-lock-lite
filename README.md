@@ -1,83 +1,118 @@
 <p align="center">
-  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite 图标" width="120">
+  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite 图标" width="128">
 </p>
 
-# xin-lock-lite
-
-xin-lock-lite（应用名：XIN-LOCK 鑫锁）是一个完全离线的本地加密记事本桌面应用。数据只保存在本机，主密码不落盘，支持浅色/深色两套默认主题。
-
-- 版本：v0.1.0
-- 技术栈：Tauri 2（Rust）+ Vue 3 + TypeScript + Vite
-- 平台：Windows（NSIS 安装包 / 便携版）
-
-## 截图
+<h1 align="center">xin-lock-lite</h1>
 
 <p align="center">
-  <img src="assets/screenshot-light.png" alt="xin-lock-lite 浅色主题截图" width="800">
+  完全离线的本地加密记事本桌面应用<br>
+  XIN-LOCK 鑫锁 · 数据只保存在你的电脑上
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-dark.png" alt="xin-lock-lite 深色主题截图" width="800">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey">
+  <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
 </p>
+
+<p align="center">
+  <a href="README.en.md">English</a> | 简体中文
+</p>
+
+---
+
+## 简介
+
+xin-lock-lite（应用内名称：**XIN-LOCK 鑫锁**）是一款 Windows 桌面记事本。你的账册内容会先用主密码加密，再保存到本机磁盘。
+
+软件不需要注册账号，不需要联网，也不会向任何服务器发送数据。主密码只由你自己记住，**软件不会保存主密码，也不会把它写入任何文件**；每次解锁时由你输入主密码，临时计算解密所需的密钥。
+
+请妥善保管好主密码或恢复密钥。如果忘记主密码，可以使用恢复密钥重置；两者都丢失后将无法解密账册。
 
 ## 功能
 
-- 纸质风格编辑器：行首标签、划掉续行、行号、查找替换、快捷栏
-- 标签页管理：多页签、重命名、关闭确认、搜索
-- 本地加密存储：主密码解锁，支持恢复密钥重置主密码
-- 自动锁定：空闲自动锁定，锁屏期间限制连续失败尝试
-- 滚动备份：每次保存自动保留最近 2 份备份，支持从备份恢复
-- 配置项：浅色/深色主题、字体、字号、行距、墨色、规则线
-- 数据目录：首次启动可选目录，之后可迁移或恢复默认
+| 功能 | 说明 |
+| --- | --- |
+| 纸质风格编辑器 | 支持行首标签、删除线、行号、查找替换和快捷输入栏 |
+| 多标签页 | 支持多个页签、重命名、关闭确认和页签搜索 |
+| 本地加密存储 | 使用主密码解锁；忘记主密码时可用恢复密钥重置 |
+| 自动锁定 | 空闲后自动锁定；锁屏期间限制连续输错密码 |
+| 滚动备份 | 每次保存自动保留最近 2 份备份，可从备份恢复 |
+| 主题与外观 | 浅色 / 深色两套默认主题，可调整字体、字号、行距、墨色和规则线 |
+| 数据目录 | 首次启动可选择数据目录，之后可迁移或恢复默认位置 |
 
-## 安全模型
+## 界面截图
 
-- 主密码通过 Argon2id 派生密钥，经 HKDF-SHA256 派生包装密钥
-- 账册正文使用 XChaCha20-Poly1305 认证加密（XLK2 容器）
-- 恢复密钥使用 Crockford Base32 编码并带 CRC 校验
-- 主密码不保存；明文 `config.json` 仅包含非敏感设置
-- 密钥与派生结果在内存中及时清零
-- 密码学原语使用 RustCrypto 成熟库，不自研算法
+<p align="center">
+  <img src="assets/screenshot-light.png" alt="xin-lock-lite 浅色主题界面" width="800">
+</p>
 
-数据目录默认位于 `<文档>\xin-lock\data`（可通过环境变量 `XIN_LOCK_DATA_DIR` 或首次启动向导更改），包含：
+<p align="center">
+  <img src="assets/screenshot-dark.png" alt="xin-lock-lite 深色主题界面" width="800">
+</p>
 
-```text
-vault.xinlock      当前账册（加密容器）
-backups/           最近 2 份滚动备份
-config.json        明文设置
-lock-guard.json    锁屏失败计数与冷却状态
+## 下载
+
+当前版本 `v0.1.0` 的 Windows x64 发布包位于 [`dist/`](dist/)：
+
+| 文件 | 说明 |
+| --- | --- |
+| [`xin-lock_0.1.0_x64-setup.exe`](dist/xin-lock_0.1.0_x64-setup.exe) | NSIS 安装包，按当前用户安装，无需管理员权限 |
+| [`xin-lock-v0.1.0-win-x64-portable.zip`](dist/xin-lock-v0.1.0-win-x64-portable.zip) | 便携版，解压后直接运行 `xin-lock.exe` |
+| [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) | 发布文件的 SHA-256 校验和 |
+
+校验下载文件：
+
+```powershell
+Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 
-## 发布包
+程序尚未进行代码签名，首次运行时 Windows SmartScreen 可能提示「已保护你的电脑」。请选择「更多信息 → 仍要运行」。
 
-当前版本 `v0.1.0` 的 Windows x64 构建产物位于 `dist/`：
+## 数据与隐私
 
-- `xin-lock_0.1.0_x64-setup.exe`：NSIS 安装包
-- `xin-lock-v0.1.0-win-x64-portable.zip`：便携版
-- `SHA256SUMS.txt`：SHA-256 校验和
+所有数据都保存在本机的数据目录中，默认位置为 `<文档>\xin-lock\data`（即 `C:\Users\<用户名>\Documents\xin-lock\data`）。你也可以在首次启动时选择目录，或通过环境变量 `XIN_LOCK_DATA_DIR` 指定。
+
+```text
+vault.xinlock      当前账册（加密文件）
+backups/           最近 2 份滚动备份
+config.json        明文设置（主题、字体、字号等，不含账册内容或密码）
+lock-guard.json    锁屏失败次数与冷却状态
+```
+
+数据目录可以直接复制到另一台电脑进行迁移。卸载程序不会删除你的账册数据。
+
+### 加密说明
+
+- 解锁时，主密码经过 Argon2id 处理，再通过 HKDF-SHA256 派生解密所需的密钥。
+- 账册正文使用 XChaCha20-Poly1305 进行认证加密（文件格式为 XLK2），内容被篡改或损坏时能够检测出来。
+- 恢复密钥使用 Crockford Base32 编码，并带有 CRC 校验。
+- 内存中的密钥与派生数据在使用完毕后会尽快清零。
+- 密码学算法使用成熟的 RustCrypto 库实现，不自行设计或实现加密算法。
 
 ## 开发与构建
 
-需要 Node.js、pnpm、Rust 1.92+ 及 Tauri 2 构建环境（Windows 下另需 NSIS 相关工具链）。
+需要 Node.js、pnpm、Rust 1.92+ 以及 Tauri 2 构建环境（Windows 下还需要 NSIS 工具链）。
 
 ```bash
 # 安装前端依赖
 cd src
 pnpm install
 
-# 前端开发服务器（http://127.0.0.1:5180）
+# 启动前端开发服务器（http://127.0.0.1:5180）
 pnpm dev
 
 # 构建前端
 pnpm build
 
-# 桌面开发/构建（仓库根目录，使用项目内置 Tauri CLI）
+# 在仓库根目录运行桌面开发/构建（使用项目内置的 Tauri CLI）
 src\node_modules\.bin\tauri.cmd dev
 src\node_modules\.bin\tauri.cmd build
-# 若已安装 cargo-tauri，也可使用：cargo tauri dev / cargo tauri build
+# 如果已安装 cargo-tauri，也可以使用：cargo tauri dev / cargo tauri build
 ```
 
-## 测试
+### 测试
 
 ```bash
 # 前端类型检查、单元测试、对比度检查
@@ -94,6 +129,8 @@ cd ../src-tauri
 cargo test
 ```
 
+### 生成主题变量
+
 主题变量由 `src/src/themes/themes.ts` 生成到 `src/src/styles/tokens.css`：
 
 ```bash
@@ -101,21 +138,25 @@ cd src
 pnpm gen:tokens
 ```
 
-## 目录结构
+## 项目结构
 
 ```text
-assets/             README 截图
-src/                前端（Vue 3 + TypeScript + Vite）
-  src/editor/       编辑器模型与渲染
-  src/features/     认证、设置、恢复、保存、搜索等
-  src/themes/       主题与对比度检查
-  src/ui/           界面组件
-  tests/            单元测试
-  e2e/              Playwright 端到端测试
-src-tauri/          Rust 后端（Tauri 命令、加密、存储）
-dist/               v0.1.0 发布包
+assets/            README 截图
+src/               前端（Vue 3 + TypeScript + Vite）
+  src/editor/      编辑器模型与界面渲染
+  src/features/    认证、设置、恢复、保存、搜索等功能
+  src/themes/      主题与对比度检查
+  src/ui/          界面组件
+  tests/           前端单元测试
+  e2e/             Playwright 端到端测试
+src-tauri/         Rust 后端（Tauri 命令、加密、存储、窗口）
+dist/              v0.1.0 发布包
 ```
+
+## 参与贡献
+
+欢迎通过 Issue 反馈问题或提出建议，也可以通过 Pull Request 提交改进。提交代码前请确认类型检查、前端测试、Rust 测试和端到端测试均已通过。
 
 ## 许可证
 
-Apache-2.0，详见 [LICENSE](LICENSE)。
+本项目基于 [Apache-2.0](LICENSE) 许可证开源。

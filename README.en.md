@@ -1,83 +1,118 @@
 <p align="center">
-  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite icon" width="120">
+  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite icon" width="128">
 </p>
 
-# xin-lock-lite
+<h1 align="center">xin-lock-lite</h1>
 
-xin-lock-lite (application name: XIN-LOCK 鑫锁) is a fully offline, locally encrypted notebook desktop app. Data never leaves your machine, your master password is never stored, and the app ships with light and dark default themes.
+<p align="center">
+  A fully offline, locally encrypted notebook for Windows<br>
+  XIN-LOCK · your data stays on your computer
+</p>
 
-- Version: v0.1.0
-- Stack: Tauri 2 (Rust) + Vue 3 + TypeScript + Vite
-- Platform: Windows (NSIS installer / portable package)
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey">
+  <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
+</p>
+
+<p align="center">
+  English | <a href="README.md">简体中文</a>
+</p>
+
+---
+
+## Overview
+
+xin-lock-lite (shown in the app as **XIN-LOCK**) is a desktop notebook for Windows. Your notebook contents are encrypted with your master password before being saved to your local disk.
+
+No account or internet connection is required, and the app never sends your data to any server. Your master password is kept only in your memory: **the app never saves it and never writes it to any file**. Each time you unlock the app, you enter your master password and the app derives the keys needed to decrypt your notebook.
+
+Keep your master password or recovery key safe. If you forget your master password, you can reset it with the recovery key. If both are lost, the notebook cannot be decrypted.
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| Paper-like editor | Line tags, strike-through, line numbers, find & replace, and a quick input bar |
+| Multiple tabs | Multiple notebook tabs, rename, close confirmation, and tab search |
+| Local encrypted storage | Unlock with a master password; reset it with a recovery key if forgotten |
+| Auto-lock | Locks automatically when idle and limits repeated failed password attempts while locked |
+| Rolling backups | Keeps the latest 2 backups on every save, with restore support |
+| Themes | Light and dark default themes; adjustable font, size, line height, ink color, and rule lines |
+| Data directory | Choose a data directory on first run; move it or restore the default later |
 
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screenshot-light.png" alt="xin-lock-lite light theme screenshot" width="800">
+  <img src="assets/screenshot-light.png" alt="xin-lock-lite light theme" width="800">
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-dark.png" alt="xin-lock-lite dark theme screenshot" width="800">
+  <img src="assets/screenshot-dark.png" alt="xin-lock-lite dark theme" width="800">
 </p>
 
-## Features
+## Download
 
-- Paper-like editor: line tags, strike-through continuation, line numbers, find & replace, quick bar
-- Tabs: multi-tab editing, rename, close confirmation, search
-- Local encrypted storage: unlock with a master password, reset it with a recovery key
-- Auto-lock: locks on idle and limits repeated failed attempts while locked
-- Rolling backups: keeps the latest 2 backups on every save, with restore support
-- Settings: light/dark theme, font, font size, line height, ink color, rule lines
-- Data directory: pick a folder on first run, move it or restore the default later
+Windows x64 builds for `v0.1.0` are available in [`dist/`](dist/):
 
-## Security Model
+| File | Description |
+| --- | --- |
+| [`xin-lock_0.1.0_x64-setup.exe`](dist/xin-lock_0.1.0_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
+| [`xin-lock-v0.1.0-win-x64-portable.zip`](dist/xin-lock-v0.1.0-win-x64-portable.zip) | Portable package; extract and run `xin-lock.exe` |
+| [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) | SHA-256 checksums for the release files |
 
-- The master password is processed with Argon2id; keys are derived with HKDF-SHA256
-- Vault contents use XChaCha20-Poly1305 authenticated encryption (XLK2 container)
-- Recovery keys use Crockford Base32 with CRC validation
-- The master password is never persisted; plaintext `config.json` only holds non-sensitive settings
-- Keys and derived material are zeroized in memory
-- Cryptography relies on audited RustCrypto crates; no custom primitives
+Verify a downloaded file:
 
-The default data directory is `<Documents>\xin-lock\data` (change it via `XIN_LOCK_DATA_DIR` or the first-run chooser):
-
-```text
-vault.xinlock      encrypted vault (XLK2 container)
-backups/           latest 2 rolling backups
-config.json        plaintext settings
-lock-guard.json    lock-screen attempt counter and cooldown state
+```powershell
+Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 
-## Releases
+The app is not code-signed yet, so Windows SmartScreen may show a warning on first launch. Choose "More info → Run anyway".
 
-Windows x64 builds for `v0.1.0` are in `dist/`:
+## Data and Privacy
 
-- `xin-lock_0.1.0_x64-setup.exe`: NSIS installer
-- `xin-lock-v0.1.0-win-x64-portable.zip`: portable package
-- `SHA256SUMS.txt`: SHA-256 checksums
+All data stays in the local data directory, which defaults to `<Documents>\xin-lock\data` (`C:\Users\<username>\Documents\xin-lock\data`). You can choose another directory on first run or set the `XIN_LOCK_DATA_DIR` environment variable.
+
+```text
+vault.xinlock      current notebook (encrypted file)
+backups/           latest 2 rolling backups
+config.json        plaintext settings (theme, font, size, etc.; no notebook content or passwords)
+lock-guard.json    lock-screen failed-attempt count and cooldown state
+```
+
+You can copy the data directory to another computer to migrate your notebook. Uninstalling the app does not delete your notebook data.
+
+### Encryption
+
+- On unlock, your master password is processed with Argon2id and HKDF-SHA256 to derive the decryption keys.
+- Notebook contents are authenticated-encrypted with XChaCha20-Poly1305 (XLK2 container format), so tampering or corruption can be detected.
+- Recovery keys use Crockford Base32 encoding with a CRC check.
+- Keys and derived material are cleared from memory as soon as they are no longer needed.
+- Cryptography uses established RustCrypto libraries; no custom cryptographic algorithms are implemented.
 
 ## Development & Build
 
 Requires Node.js, pnpm, Rust 1.92+, and the Tauri 2 toolchain (plus NSIS tooling on Windows).
 
 ```bash
-# Frontend dependencies
+# Install frontend dependencies
 cd src
 pnpm install
 
-# Frontend dev server (http://127.0.0.1:5180)
+# Start the frontend dev server (http://127.0.0.1:5180)
 pnpm dev
 
-# Build frontend
+# Build the frontend
 pnpm build
 
-# Desktop dev/build (from repository root, using the bundled Tauri CLI)
+# Run desktop dev/build from the repository root (using the bundled Tauri CLI)
 src\node_modules\.bin\tauri.cmd dev
 src\node_modules\.bin\tauri.cmd build
-# If cargo-tauri is installed, `cargo tauri dev` / `cargo tauri build` also work
+# If cargo-tauri is installed: cargo tauri dev / cargo tauri build
 ```
 
-## Testing
+### Testing
 
 ```bash
 # Frontend typecheck, unit tests, contrast check
@@ -94,6 +129,8 @@ cd ../src-tauri
 cargo test
 ```
 
+### Generate theme tokens
+
 Theme tokens are generated from `src/src/themes/themes.ts` into `src/src/styles/tokens.css`:
 
 ```bash
@@ -101,7 +138,7 @@ cd src
 pnpm gen:tokens
 ```
 
-## Project Layout
+## Project Structure
 
 ```text
 assets/            README screenshots
@@ -110,12 +147,16 @@ src/               Frontend (Vue 3 + TypeScript + Vite)
   src/features/    Auth, settings, recovery, saving, search
   src/themes/      Themes and contrast checks
   src/ui/          UI components
-  tests/           Unit tests
+  tests/           Frontend unit tests
   e2e/             Playwright end-to-end tests
-src-tauri/         Rust backend (Tauri commands, crypto, storage)
+src-tauri/         Rust backend (Tauri commands, crypto, storage, window)
 dist/              v0.1.0 release artifacts
 ```
 
+## Contributing
+
+Issues and pull requests are welcome. Before submitting a change, make sure the typecheck, frontend tests, Rust tests, and end-to-end tests pass.
+
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE).
+Licensed under the [Apache-2.0](LICENSE) license.
