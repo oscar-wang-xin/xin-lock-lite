@@ -1,10 +1,24 @@
-# XIN-LOCK
+<p align="center">
+  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite icon" width="120">
+</p>
 
-A fully offline, locally encrypted notebook desktop app. Data never leaves your machine, your master password is never stored, and the app ships with light and dark default themes.
+# xin-lock-lite
+
+xin-lock-lite (application name: XIN-LOCK 鑫锁) is a fully offline, locally encrypted notebook desktop app. Data never leaves your machine, your master password is never stored, and the app ships with light and dark default themes.
 
 - Version: v0.1.0
 - Stack: Tauri 2 (Rust) + Vue 3 + TypeScript + Vite
-- Platform: Windows (NSIS installer)
+- Platform: Windows (NSIS installer / portable package)
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshot-light.png" alt="xin-lock-lite light theme screenshot" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/screenshot-dark.png" alt="xin-lock-lite dark theme screenshot" width="800">
+</p>
 
 ## Features
 
@@ -33,6 +47,14 @@ backups/           latest 2 rolling backups
 config.json        plaintext settings
 lock-guard.json    lock-screen attempt counter and cooldown state
 ```
+
+## Releases
+
+Windows x64 builds for `v0.1.0` are in `dist/`:
+
+- `xin-lock_0.1.0_x64-setup.exe`: NSIS installer
+- `xin-lock-v0.1.0-win-x64-portable.zip`: portable package
+- `SHA256SUMS.txt`: SHA-256 checksums
 
 ## Development & Build
 
@@ -82,6 +104,7 @@ pnpm gen:tokens
 ## Project Layout
 
 ```text
+assets/            README screenshots
 src/               Frontend (Vue 3 + TypeScript + Vite)
   src/editor/      Editor model and rendering
   src/features/    Auth, settings, recovery, saving, search
@@ -90,6 +113,7 @@ src/               Frontend (Vue 3 + TypeScript + Vite)
   tests/           Unit tests
   e2e/             Playwright end-to-end tests
 src-tauri/         Rust backend (Tauri commands, crypto, storage)
+dist/              v0.1.0 release artifacts
 ```
 
 ## License

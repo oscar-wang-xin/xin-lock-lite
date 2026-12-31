@@ -1,10 +1,24 @@
-# XIN-LOCK 鑫锁
+<p align="center">
+  <img src="src-tauri/icons/icon.png" alt="xin-lock-lite 图标" width="120">
+</p>
 
-一个完全离线的本地加密记事本桌面应用。数据只保存在本机，主密码不落盘，支持浅色/深色两套默认主题。
+# xin-lock-lite
+
+xin-lock-lite（应用名：XIN-LOCK 鑫锁）是一个完全离线的本地加密记事本桌面应用。数据只保存在本机，主密码不落盘，支持浅色/深色两套默认主题。
 
 - 版本：v0.1.0
 - 技术栈：Tauri 2（Rust）+ Vue 3 + TypeScript + Vite
-- 平台：Windows（NSIS 安装包）
+- 平台：Windows（NSIS 安装包 / 便携版）
+
+## 截图
+
+<p align="center">
+  <img src="assets/screenshot-light.png" alt="xin-lock-lite 浅色主题截图" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/screenshot-dark.png" alt="xin-lock-lite 深色主题截图" width="800">
+</p>
 
 ## 功能
 
@@ -33,6 +47,14 @@ backups/           最近 2 份滚动备份
 config.json        明文设置
 lock-guard.json    锁屏失败计数与冷却状态
 ```
+
+## 发布包
+
+当前版本 `v0.1.0` 的 Windows x64 构建产物位于 `dist/`：
+
+- `xin-lock_0.1.0_x64-setup.exe`：NSIS 安装包
+- `xin-lock-v0.1.0-win-x64-portable.zip`：便携版
+- `SHA256SUMS.txt`：SHA-256 校验和
 
 ## 开发与构建
 
@@ -82,14 +104,16 @@ pnpm gen:tokens
 ## 目录结构
 
 ```text
-src/               前端（Vue 3 + TypeScript + Vite）
-  src/editor/      编辑器模型与渲染
-  src/features/    认证、设置、恢复、保存、搜索等
-  src/themes/      主题与对比度检查
-  src/ui/          界面组件
-  tests/           单元测试
-  e2e/             Playwright 端到端测试
-src-tauri/         Rust 后端（Tauri 命令、加密、存储）
+assets/             README 截图
+src/                前端（Vue 3 + TypeScript + Vite）
+  src/editor/       编辑器模型与渲染
+  src/features/     认证、设置、恢复、保存、搜索等
+  src/themes/       主题与对比度检查
+  src/ui/           界面组件
+  tests/            单元测试
+  e2e/              Playwright 端到端测试
+src-tauri/          Rust 后端（Tauri 命令、加密、存储）
+dist/               v0.1.0 发布包
 ```
 
 ## 许可证
