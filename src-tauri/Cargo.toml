@@ -51,3 +51,10 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# Keep password unlocking fast in development builds: Argon2id is the hot path.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
