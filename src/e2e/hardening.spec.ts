@@ -6,8 +6,8 @@ async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<
   return page.evaluate(
     ({ f, a }) => {
       const mock = (
-        window as unknown as { __xinlock: { mock: Record<string, (...xs: unknown[]) => T> } }
-      ).__xinlock.mock;
+        window as unknown as { __xinlock_lite: { mock: Record<string, (...xs: unknown[]) => T> } }
+      ).__xinlock_lite.mock;
       return mock[f](...a);
     },
     { f: fn, a: args },
@@ -17,7 +17,7 @@ async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<
 async function typeInEditor(page: Page, text: string): Promise<void> {
   await page.locator('.cm-content').click();
   await page.evaluate(() => {
-    (window as unknown as { __xinlock: { typeAt: (line: number, col: number) => void } }).__xinlock.typeAt(0, 0);
+    (window as unknown as { __xinlock_lite: { typeAt: (line: number, col: number) => void } }).__xinlock_lite.typeAt(0, 0);
   });
   await page.keyboard.type(text, { delay: 0 });
 }
@@ -25,8 +25,8 @@ async function typeInEditor(page: Page, text: string): Promise<void> {
 async function docText(page: Page): Promise<string> {
   return page.evaluate(() => {
     const doc = (window as unknown as {
-      __xinlock: { getDoc: () => { tabs: { lines: { kind?: string; text?: string }[] }[] } };
-    }).__xinlock.getDoc();
+      __xinlock_lite: { getDoc: () => { tabs: { lines: { kind?: string; text?: string }[] }[] } };
+    }).__xinlock_lite.getDoc();
     return doc.tabs[0].lines.map((l) => (l.kind === 'divider' ? '---' : (l.text ?? ''))).join('\n');
   });
 }
@@ -58,7 +58,7 @@ test('cross-divider selection delete and Ctrl+A replace are structural + single 
   expect(appErrors).toEqual([]);
   await setLines(page, [tl('hello'), dv(), tl('world')]);
   await page.evaluate(() => {
-    const s = (window as unknown as { __xinlock: any }).__xinlock;
+    const s = (window as unknown as { __xinlock_lite: any }).__xinlock_lite;
     s.selectByLineCol([0, 2], [2, 3]);
   });
   await page.keyboard.press('Backspace');
@@ -67,7 +67,7 @@ test('cross-divider selection delete and Ctrl+A replace are structural + single 
   await expect.poll(() => docText(page)).toBe('hello\n---\nworld');
   // Delete key variant + replacement by typing.
   await page.evaluate(() => {
-    const s = (window as unknown as { __xinlock: any }).__xinlock;
+    const s = (window as unknown as { __xinlock_lite: any }).__xinlock_lite;
     s.selectByLineCol([0, 2], [2, 3]);
   });
   await page.keyboard.press('Delete');
@@ -77,7 +77,7 @@ test('cross-divider selection delete and Ctrl+A replace are structural + single 
 
   // Ctrl+A selection across the divider is replaced by a single typed character.
   await page.evaluate(() => {
-    const s = (window as unknown as { __xinlock: any }).__xinlock;
+    const s = (window as unknown as { __xinlock_lite: any }).__xinlock_lite;
     s.focus();
   });
   await page.keyboard.press('Control+a');
@@ -98,7 +98,7 @@ test('close-save guard blocks lock/shortcuts, cancel resets close flow', async (
   await typeInEditor(page, 'FE2 ');
   const saveAttemptsBefore = await mockCall<number>(page, 'getSaveAttempts');
   await page.evaluate(() => {
-    (window as unknown as { __xinlock: { mock: { emitCloseRequested: () => void } } }).__xinlock.mock.emitCloseRequested();
+    (window as unknown as { __xinlock_lite: { mock: { emitCloseRequested: () => void } } }).__xinlock_lite.mock.emitCloseRequested();
   });
   await expect(page.locator('#save-fail-dialog')).toBeVisible();
   const dialog = page.locator('#save-fail-dialog');
@@ -107,12 +107,12 @@ test('close-save guard blocks lock/shortcuts, cancel resets close flow', async (
   // Lock shortcut and document shortcuts must not fire while the blocking dialog is open.
   await page.keyboard.press('Control+Shift+Q');
   await expect(page.locator('#screen-app')).toBeVisible();
-  const tabsBefore = await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getTabs().length);
+  const tabsBefore = await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getTabs().length);
   await page.keyboard.press('Control+t');
   await page.keyboard.press('Control+b');
   await page.keyboard.press('Control+a');
   expect(
-    await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getTabs().length),
+    await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getTabs().length),
   ).toBe(tabsBefore);
   // Ctrl+S is left to the dialog's own behaviour (no direct saveNow while guarded).
   await page.keyboard.press('Control+s');
@@ -138,7 +138,7 @@ test('drawer overlay blocks Ctrl+T / Ctrl+Z / Ctrl+B / Ctrl+S / lock shortcut', 
   await typeInEditor(page, 'DRAWER ');
   await page.waitForTimeout(1000); // let autosave settle
   const before = await docText(page);
-  const tabsBefore = await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getTabs().length);
+  const tabsBefore = await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getTabs().length);
   const savesBefore = await mockCall<number>(page, 'getSaveAttempts');
   await page.locator('#btn-settings').click();
   await expect(page.locator('#drawer')).toHaveClass(/open/);
@@ -157,7 +157,7 @@ test('drawer overlay blocks Ctrl+T / Ctrl+Z / Ctrl+B / Ctrl+S / lock shortcut', 
     ['Control+Shift+Q', true],
   ]);
   expect(
-    await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getTabs().length),
+    await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getTabs().length),
   ).toBe(tabsBefore);
   expect(await mockCall<number>(page, 'getSaveAttempts')).toBe(savesBefore);
   await expect(page.locator('#screen-app')).toBeVisible();

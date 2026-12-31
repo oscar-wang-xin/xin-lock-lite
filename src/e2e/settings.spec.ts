@@ -49,7 +49,7 @@ async function closeDrawer(page: Page): Promise<void> {
 }
 
 async function config(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getConfig());
+  return page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getConfig());
 }
 
 async function lockViaTitlebar(page: Page): Promise<void> {
@@ -73,7 +73,7 @@ test.describe('W5 settings drawer — shell, language, appearance', () => {
     await expect(drawer.locator('.sec')).toHaveCount(14);
     await expect(drawer.locator('#theme-list')).toHaveCount(0);
     await expect(drawer.locator('[data-key="tone"] button')).toHaveCount(2);
-    await expect(drawer.locator('.data-dir')).toHaveText('mock://XIN-LOCK');
+    await expect(drawer.locator('.data-dir')).toHaveText('mock://xin-lock-lite');
     await expect(drawer).toContainText('默认目录');
     await expect(drawer.locator('#btn-change-data')).toBeVisible();
     await expect(drawer.locator('#btn-reset-data')).toHaveCount(0);
@@ -221,17 +221,17 @@ test.describe('W5 settings drawer — shell, language, appearance', () => {
     await expect(page.locator('.quickbar')).toHaveCount(0);
 
     // Undo history limit is fixed at 10 and is no longer configurable.
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.editorState().undoLimit)).toBe(10);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.editorState().undoLimit)).toBe(10);
     await expect(page.locator('[data-key="undoSteps"]')).toHaveCount(0);
 
     // Auto-lock timer + status bar text update immediately.
     await expect(page.locator('.lockstate')).toContainText('5 分钟锁定');
     await page.locator('[data-key="autoLock"] button[data-val="30"]').click();
     await expect(page.locator('.lockstate')).toContainText('30 分钟锁定');
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.getAutoLockMinutes())).toBe(30);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.getAutoLockMinutes())).toBe(30);
     await page.locator('[data-key="autoLock"] button[data-val="0"]').click();
     await expect(page.locator('.lockstate')).toContainText('自动锁定已关');
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.getAutoLockMinutes())).toBe(0);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.getAutoLockMinutes())).toBe(0);
 
     await page.waitForTimeout(220);
     await closeDrawer(page);
@@ -376,7 +376,7 @@ test.describe('W5 recovery-key section', () => {
     await expect(page.locator('#m-recerr')).toHaveText('主密码不正确');
     await expect(page.locator('#m-recpw')).toHaveValue('wrong-secret');
     await expect(pwModal).toBeVisible();
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.state().screen)).toBe('app');
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.state().screen)).toBe('app');
     await expect(page.locator('.cm-editor')).toBeVisible();
 
     // Correct password → one-time key screen.
@@ -407,7 +407,7 @@ test.describe('W5 recovery-key section', () => {
     await expect(page.locator('#rec-status')).toHaveText('已设置 · 可用于重置主密码');
     await expect(page.locator('#btn-recovery')).toHaveText('重新生成恢复密钥');
     await expect(page.locator('.toast')).toContainText('恢复密钥已生成');
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.state().hasRecovery)).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.state().hasRecovery)).toBe(true);
 
     const cfg = await config(page);
     expect(JSON.stringify(cfg)).not.toContain(key.replace(/-/g, ''));
@@ -438,7 +438,7 @@ test.describe('W5 recovery-key section', () => {
     await page.locator('#m-recsubmit').click();
     await expect(page.locator('#m-recerr')).toHaveText('主密码不正确');
     await expect(page.locator('#m-recpw')).toHaveValue('bad-password');
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.state().screen)).toBe('app');
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.state().screen)).toBe('app');
 
     await page.locator('#m-recpw').fill(E2E_PASSWORD);
     await page.locator('#m-recsubmit').click();
@@ -455,7 +455,7 @@ test.describe('W5 recovery-key section', () => {
     await expect(keyModal).toHaveCount(0);
     await expect(page.locator('.toast')).toContainText('恢复密钥已重新生成，旧密钥已失效');
     await expect(page.locator('#rec-status')).toHaveText('已设置 · 可用于重置主密码');
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.auth.state().hasRecovery)).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.auth.state().hasRecovery)).toBe(true);
 
     // New key works for recovery; the old key is rejected on the recovery screen.
     await closeDrawer(page);
@@ -488,16 +488,16 @@ test.describe('data & backups, about', () => {
       };
     });
     const seed = sampleSeed({
-      dataDir: 'D:\\XIN-LOCK-DATA',
+      dataDir: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
+      defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
       backups: seedBackups,
     });
     await gotoUnlock(page, seed);
     await unlockViaUi(page);
     await openDrawer(page);
     await page.locator('.data-dir').scrollIntoViewIfNeeded();
-    await expect(page.locator('.data-dir')).toHaveText('D:\\XIN-LOCK-DATA');
+    await expect(page.locator('.data-dir')).toHaveText('D:\\xin-lock-lite-DATA');
     await expect(page.locator('#drawer')).toContainText('自定义目录');
     await expect(page.locator('#btn-reset-data')).toBeVisible();
     await expect(page.locator('#btn-change-data')).toBeVisible();
@@ -526,9 +526,9 @@ test.describe('data & backups, about', () => {
     await openDrawer(page);
 
     await page.locator('.about').scrollIntoViewIfNeeded();
-    await expect(page.locator('.about-name')).toContainText('XIN-LOCK 鑫锁');
+    await expect(page.locator('.about-name')).toContainText('xin-lock-lite · 鑫锁.lite');
     await expect(page.locator('.about-name')).toContainText('·');
-    await expect(page.locator('.about-ver')).toHaveText('v0.1.0');
+    await expect(page.locator('.about-ver')).toHaveText('v0.1.1');
     const drawerText = await page.locator('#drawer').innerText();
     expect(drawerText).not.toContain('技术栈');
     expect(drawerText).not.toContain('原型');
@@ -559,7 +559,7 @@ test.describe('W5 reset defaults', () => {
     await page.keyboard.press('Control+Alt+B');
     await page.locator('[data-key="autoLock"] button[data-val="30"]').click();
     await page.evaluate(() => {
-      (window as unknown as { __xinlock: any }).__xinlock.setConfig({ window: { width: 1111, height: 777, x: 12, y: 34 } });
+      (window as unknown as { __xinlock_lite: any }).__xinlock_lite.setConfig({ window: { width: 1111, height: 777, x: 12, y: 34 } });
     });
 
     await page.locator('#btn-reset-layout').scrollIntoViewIfNeeded();
@@ -596,7 +596,7 @@ test.describe('W5 reset defaults', () => {
     expect(cfg.shortcuts.bold).toBe('Ctrl+B');
     expect(cfg.autoLock).toBe(5);
     expect(cfg.window).toEqual({ width: 1111, height: 777, x: 12, y: 34 });
-    expect(await page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getDoc().customQuick)).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getDoc().customQuick)).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'xuan');
     await expect(page.locator('html')).toHaveAttribute('data-tone', 'light');
     await expect(page.locator('.quickbar')).toHaveCount(1);

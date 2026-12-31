@@ -26,7 +26,7 @@ const cols = [
   ['barFaint/bar1', 'barFnt'],
 ];
 
-console.log('XIN-LOCK contrast report — 2 templates: xuan:light + ye:dark');
+console.log('xin-lock-lite contrast report — 2 templates: xuan:light + ye:dark');
 console.log('Legend: number = ratio; leading X = unexpected FAIL, ! = known-low whitelisted, blank = pass.');
 console.log('Documented relaxed thresholds: faint/paper ≥ 3.8, oldInk/paper ≥ 4.0; all other body/chrome pairs ≥ 4.5.');
 console.log('');

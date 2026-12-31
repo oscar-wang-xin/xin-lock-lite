@@ -31,7 +31,7 @@ export async function openApp(page: Page): Promise<string[]> {
   });
   page.on('pageerror', (e) => errors.push(String(e)));
   await gotoSeededApp(page);
-  await page.waitForFunction(() => Boolean((window as unknown as { __xinlock?: unknown }).__xinlock));
+  await page.waitForFunction(() => Boolean((window as unknown as { __xinlock_lite?: unknown }).__xinlock_lite));
   await page.waitForSelector('.cm-editor');
   return errors;
 }
@@ -39,7 +39,7 @@ export async function openApp(page: Page): Promise<string[]> {
 export async function setLines(page: Page, lines: E2ELine[], focus = true): Promise<void> {
   await page.evaluate(
     ([ls, f]) => {
-      const s = (window as unknown as { __xinlock: any }).__xinlock;
+      const s = (window as unknown as { __xinlock_lite: any }).__xinlock_lite;
       s.setLines(ls);
       if (f) s.focus();
     },
@@ -54,22 +54,22 @@ export async function resetEmpty(page: Page): Promise<void> {
 }
 
 export async function state(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.editorState());
+  return page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.editorState());
 }
 
 export async function toastText(page: Page): Promise<string> {
-  return page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getToast().text);
+  return page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getToast().text);
 }
 
 export async function slashState(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { __xinlock: any }).__xinlock.getSlash());
+  return page.evaluate(() => (window as unknown as { __xinlock_lite: any }).__xinlock_lite.getSlash());
 }
 
 export async function setConfig(page: Page, patch: Record<string, unknown>): Promise<void> {
   await page.evaluate((p) => {
-    const w = window as unknown as { __xinlock?: { setConfig?: (x: Record<string, unknown>) => unknown } };
-    if (!w.__xinlock || typeof w.__xinlock.setConfig !== 'function') throw new Error('window.__xinlock.setConfig hook missing');
-    w.__xinlock.setConfig(p);
+    const w = window as unknown as { __xinlock_lite?: { setConfig?: (x: Record<string, unknown>) => unknown } };
+    if (!w.__xinlock_lite || typeof w.__xinlock_lite.setConfig !== 'function') throw new Error('window.__xinlock_lite.setConfig hook missing');
+    w.__xinlock_lite.setConfig(p);
   }, patch);
   await page.waitForTimeout(60);
 }

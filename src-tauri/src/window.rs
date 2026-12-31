@@ -464,10 +464,10 @@ struct TrackerInner {
 }
 
 struct TrackerShared {
-/// 首次选择自定义目录后可在原地切换（不重启）。
-/// 首次启动尚未确认数据目录前为 `None`（挂起，不向默认目录写任何文件）。
+    /// 首次选择自定义目录后可在原地切换（不重启）。
+    /// 首次启动尚未确认数据目录前为 `None`（挂起，不向默认目录写任何文件）。
     data_dir: std::sync::RwLock<Option<PathBuf>>,
-/// 串行化「取快照 + 落盘」，防止 flush 与防抖线程的旧快照互相覆盖。
+    /// 串行化「取快照 + 落盘」，防止 flush 与防抖线程的旧快照互相覆盖。
     persist_lock: Mutex<()>,
     inner: Mutex<TrackerInner>,
     cv: Condvar,
@@ -496,7 +496,7 @@ impl TrackerShared {
     }
 
     /// 只更新 `config.json` 的 `window` 字段（保留前端最新设置）。
- /// 跨路径串行由 `config::update_window_config` 内部的进程级写锁保证。
+    /// 跨路径串行由 `config::update_window_config` 内部的进程级写锁保证。
     /// 挂起（尚未确认数据目录）时跳过；调用方持 `persist_lock`。
     /// 失败只写 stderr，不 panic。
     fn persist(&self, window_cfg: &WindowConfig) {
@@ -504,7 +504,7 @@ impl TrackerShared {
             return;
         };
         if let Err(e) = config::update_window_config(&dir, window_cfg) {
-            eprintln!("[xin-lock] 窗口状态保存失败（已忽略）：{e}");
+            eprintln!("[xin-lock-lite] 窗口状态保存失败（已忽略）：{e}");
         }
     }
 }
@@ -521,7 +521,7 @@ impl WindowStateTracker {
         Self::start_with(Some(data_dir), initial, debounce)
     }
 
-/// 首次启动挂起（不绑定任何数据目录，不创建/写入 config.json）；
+    /// 首次启动挂起（不绑定任何数据目录，不创建/写入 config.json）；
     /// 确认首次选择后调用 `set_data_dir` 启用并落盘当前几何。
     pub fn start_suspended(initial: WindowConfig, debounce: Duration) -> Self {
         Self::start_with(None, initial, debounce)
@@ -555,7 +555,7 @@ impl WindowStateTracker {
         g.current.clone()
     }
 
-/// 启用（或切换）窗口状态落盘的数据目录并立即持久化当前几何。
+    /// 启用（或切换）窗口状态落盘的数据目录并立即持久化当前几何。
     /// 首次选择确认后调用；挂起期间内存中的最新几何也在此落盘。
     pub fn set_data_dir(&self, data_dir: PathBuf) {
         let _persist_guard = self.shared.lock_persist();
@@ -610,11 +610,11 @@ impl WindowStateTracker {
     }
 
     /// 立即落盘（`CloseRequested` / `Destroyed` 时调用）；无改动则不做任何事。
-/// 与防抖线程共用 `persist_lock`，串行取快照并落盘，旧快照不会覆盖本次新快照。
+    /// 与防抖线程共用 `persist_lock`，串行取快照并落盘，旧快照不会覆盖本次新快照。
     pub fn flush(&self) {
         let _persist_guard = self.shared.lock_persist();
         if self.shared.current_data_dir().is_none() {
-// 首次启动挂起中（尚未确认数据目录）→ 不写任何文件，保留内存几何。
+            // 首次启动挂起中（尚未确认数据目录）→ 不写任何文件，保留内存几何。
             return;
         }
         let snapshot = {
@@ -676,7 +676,7 @@ fn writer_loop(shared: Arc<TrackerShared>, debounce: Duration) {
         if guard.stop {
             break;
         }
-// 先释放 inner 锁再取 persist_lock（与 flush/set_data_dir 的加锁顺序一致），
+        // 先释放 inner 锁再取 persist_lock（与 flush/set_data_dir 的加锁顺序一致），
         // 持 persist_lock 后重新取 inner 最新快照，避免把旧 current 写回新快照之后。
         drop(guard);
         {
@@ -696,7 +696,7 @@ fn writer_loop(shared: Arc<TrackerShared>, debounce: Duration) {
         guard = lock_inner(&shared);
     }
     // 退出前补写尚未落盘的改动。
- // 退出前补写尚未落盘的改动——先释放 inner 锁，持 persist_lock 后在锁内复查 dirty 并取最新快照，
+    // 退出前补写尚未落盘的改动——先释放 inner 锁，持 persist_lock 后在锁内复查 dirty 并取最新快照，
     // 与 flush() 同构；无改动不写，避免在取锁窗口写入旧快照或被 flush 抢先清 dirty 后重复写。
     drop(guard);
     {
@@ -1041,7 +1041,7 @@ mod tests {
         assert_eq!(WINDOW_STATE_EVENT, "xin://window-state");
     }
 
-// ---- tracker 数据目录可换 ----
+    // ---- tracker 数据目录可换 ----
 
     #[test]
     fn tracker_set_data_dir_redirects_persist_to_new_dir() {
@@ -1077,7 +1077,7 @@ mod tests {
     #[test]
     fn tracker_suspended_first_run_creates_no_dir_and_set_data_dir_persists_r3() {
         let tmp = tempfile::tempdir().unwrap();
-        let default_dir = tmp.path().join("Documents").join("XIN-LOCK");
+        let default_dir = tmp.path().join("Documents").join("xin-lock-lite");
         assert!(!default_dir.exists());
         let initial = WindowConfig::default();
         let tracker = WindowStateTracker::start_suspended(initial, Duration::from_millis(15));

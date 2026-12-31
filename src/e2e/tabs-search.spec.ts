@@ -60,7 +60,7 @@ async function openWithDoc(page: Page, doc: unknown = makeDoc()): Promise<string
 async function hook<T>(page: Page, fn: (x: any) => T, arg?: unknown): Promise<T> {
   return page.evaluate(
     ([source, a]) => {
-      const x = (window as unknown as { __xinlock: any }).__xinlock;
+      const x = (window as unknown as { __xinlock_lite: any }).__xinlock_lite;
       // eslint-disable-next-line no-new-func
       return (new Function('x', 'a', `return (${source})(x, a)`))(x, a);
     },

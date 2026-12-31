@@ -1,4 +1,4 @@
-//! XIN-LOCK 鑫锁 · 加密 / vault 后端。
+//! xin-lock-lite · 鑫锁.lite · 加密 / vault 后端。
 //!
 //! 模块：
 //! - `error`    统一错误类型 + 错误码序列化（`{ code, message }`）
@@ -49,7 +49,7 @@ pub fn run() {
             let resolved = storage::resolve_data_dir_current()?;
             let data_dir = resolved.path.clone();
             let first_run = resolved.first_run;
- // 首次启动（first_run）不创建默认目录、不写任何文件；确认首次选择后再建目录 / 拿锁。
+            // 首次启动（first_run）不创建默认目录、不写任何文件；确认首次选择后再建目录 / 拿锁。
             if !first_run {
                 storage::ensure_data_dir(&data_dir)?;
             }
@@ -59,10 +59,10 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 match window::apply_initial_placement(&window, &saved_window) {
                     Ok(effective) => initial_window = effective,
-                    Err(e) => eprintln!("[xin-lock] 窗口位置恢复失败（使用默认居中）：{e}"),
+                    Err(e) => eprintln!("[xin-lock-lite] 窗口位置恢复失败（使用默认居中）：{e}"),
                 }
             }
-// 首次启动 tracker 挂起（不绑定默认目录），移动/缩放/关闭都不会写默认目录；
+            // 首次启动 tracker 挂起（不绑定默认目录），移动/缩放/关闭都不会写默认目录；
             // 确认首次选择后由 confirm_first_run_data_dir 调用 set_data_dir 启用并落盘当前几何。
             let tracker = if first_run {
                 window::WindowStateTracker::start_suspended(
@@ -114,7 +114,7 @@ pub fn run() {
             commands::window_close_guard_ready,
         ])
         .run(tauri::generate_context!())
-        .expect("启动 XIN-LOCK 失败");
+        .expect("启动 xin-lock-lite 失败");
 }
 
 /// 便于在错误上下文里把 `AppError` 转成 `Box<dyn Error>`（setup 闭包使用）。

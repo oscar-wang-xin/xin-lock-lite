@@ -32,7 +32,7 @@ function mkDoc(text: string): VaultDoc {
   };
 }
 function hooks() {
-  return (window as unknown as { __xinlock?: { mock?: any } }).__xinlock?.mock;
+  return (window as unknown as { __xinlock_lite?: { mock?: any } }).__xinlock_lite?.mock;
 }
 let wrapper: VueWrapper | null = null;
 async function mountApp(seed: MockSeed) {
@@ -108,7 +108,7 @@ describe('D-052 auth close confirm dialog (recovery-show screens only)', () => {
     expect(dialog!.getAttribute('aria-modal')).toBe('true');
     expect(dialog!.getAttribute('aria-labelledby')).toBe('auth-close-title');
     expect(dialog!.getAttribute('aria-describedby')).toBe('auth-close-desc');
-    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁？');
+    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁.lite？');
     expect(el('auth-close-desc')!.textContent).toBe(DESC_ZH);
     expect(el('auth-close-cancel')!.textContent!.trim()).toBe('取消');
     expect(el('auth-close-confirm')!.textContent!.trim()).toBe('确认关闭');
@@ -128,7 +128,7 @@ describe('D-052 auth close confirm dialog (recovery-show screens only)', () => {
     closeButton().click();
     await flushPromises();
     expect(el('auth-close-dialog')).toBeTruthy();
-    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁？');
+    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁.lite？');
     expect(el('auth-close-desc')!.textContent).toBe(DESC_ZH);
     expect(el('auth-close-cancel')!.textContent!.trim()).toBe('取消');
     expect(el('auth-close-confirm')!.textContent!.trim()).toBe('确认关闭');
@@ -325,15 +325,15 @@ describe('D-052 auth close confirm dialog (recovery-show screens only)', () => {
     });
     closeButton().click();
     await flushPromises();
-    expect(el('auth-close-title')!.textContent).toBe('Close XIN-LOCK?');
+    expect(el('auth-close-title')!.textContent).toBe('Close xin-lock-lite?');
     expect(el('auth-close-desc')!.textContent).toBe(DESC_EN);
     expect(el('auth-close-cancel')!.textContent!.trim()).toBe('Cancel');
-    expect(el('auth-close-confirm')!.textContent!.trim()).toBe('Close XIN-LOCK');
+    expect(el('auth-close-confirm')!.textContent!.trim()).toBe('Close xin-lock-lite');
 
     // Switch language through the real auth-screen control while the dialog stays open.
     (el('lang-switch') as HTMLButtonElement).click();
     await flushPromises();
-    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁？');
+    expect(el('auth-close-title')!.textContent).toBe('关闭鑫锁.lite？');
     expect(el('auth-close-desc')!.textContent).toBe(DESC_ZH);
     expect(el('auth-close-cancel')!.textContent!.trim()).toBe('取消');
     expect(el('auth-close-confirm')!.textContent!.trim()).toBe('确认关闭');

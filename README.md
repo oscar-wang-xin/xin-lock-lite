@@ -6,11 +6,11 @@
 
 <p align="center">
   记录密码与 API Key 的本地加密记事本<br>
-  XIN-LOCK 鑫锁 · 数据只保存在你的电脑上
+  xin-lock-lite · 鑫锁.lite · 数据只保存在你的电脑上
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.1-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
@@ -24,7 +24,7 @@
 
 ## 简介
 
-xin-lock-lite（应用内名称：**XIN-LOCK 鑫锁**）是一款跨平台（Windows / macOS / Linux）的本地加密密码记事本，用来记录日益增多的网站密码、各类 API Key 与账号信息。
+xin-lock-lite（中文名：**鑫锁.lite**）是一款跨平台（Windows / macOS / Linux）的本地加密密码记事本，用来记录日益增多的网站密码、各类 API Key 与账号信息。
 
 它像一个随手可用的纸质笔记本：按标签页整理，逐行记录，支持行首标签、删除线、查找替换和快捷输入。区别在于，保存之前内容会先用你的主密码加密，并且始终只留在本机。
 
@@ -57,21 +57,21 @@ xin-lock-lite（应用内名称：**XIN-LOCK 鑫锁**）是一款跨平台（Win
 
 ## 下载
 
-当前版本 `v0.1.0` 发布在 [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.0)：
+当前版本 `v0.1.1` 发布在 [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.1)：
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows x64 | [`xin-lock_0.1.0_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_x64-setup.exe) | NSIS 安装包，按当前用户安装，无需管理员权限 |
-| Windows x64 | [`xin-lock-v0.1.0-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock-v0.1.0-win-x64-portable.zip) | 便携版，解压后直接运行 `xin-lock.exe` |
-| macOS Universal | [`xin-lock_0.1.0_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_universal.dmg) | 同时支持 Apple Silicon 与 Intel；打开后将 XIN-LOCK 拖入「应用程序」 |
-| Linux x64 | [`xin-lock_0.1.0_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.deb) | Debian / Ubuntu 安装包，可用 `sudo apt install ./xin-lock_0.1.0_amd64.deb` 安装 |
-| Linux x64 | [`xin-lock_0.1.0_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.AppImage) | 通用 AppImage，`chmod +x` 后直接运行 |
-| 校验 | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/SHA256SUMS.txt) | 全部发布文件的 SHA-256 校验和 |
+| Windows x64 | [`xin-lock-lite_0.1.1_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_x64-setup.exe) | NSIS 安装包，按当前用户安装，无需管理员权限 |
+| Windows x64 | [`xin-lock-lite-v0.1.1-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite-v0.1.1-win-x64-portable.zip) | 便携版，解压后直接运行 `xin-lock-lite.exe` |
+| macOS Universal | [`xin-lock-lite_0.1.1_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_universal.dmg) | 同时支持 Apple Silicon 与 Intel；打开后将 鑫锁.lite 拖入「应用程序」 |
+| Linux x64 | [`xin-lock-lite_0.1.1_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_amd64.deb) | Debian / Ubuntu 安装包，可用 `sudo apt install ./xin-lock-lite_0.1.1_amd64.deb` 安装 |
+| Linux x64 | [`xin-lock-lite_0.1.1_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_amd64.AppImage) | 通用 AppImage，`chmod +x` 后直接运行 |
+| 校验 | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/SHA256SUMS.txt) | 全部发布文件的 SHA-256 校验和 |
 
 校验下载文件：
 
 ```powershell
-Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\xin-lock-lite_0.1.1_x64-setup.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -82,7 +82,7 @@ sha256sum -c SHA256SUMS.txt
 
 ## 数据与隐私
 
-所有数据都保存在本机的数据目录中，默认位置为 `<文档>/xin-lock/data`（Windows 通常为 `C:\Users\<用户名>\Documents\xin-lock\data`，macOS 与 Linux 为 `~/Documents/xin-lock/data`）。首次启动时可以选择其他目录，也可以通过 `XIN_LOCK_DATA_DIR` 环境变量指定。
+所有数据都保存在本机的数据目录中，默认位置为 `<文档>/xin-lock-lite/data`（Windows 通常为 `C:\Users\<用户名>\Documents\xin-lock-lite\data`，macOS 与 Linux 为 `~/Documents/xin-lock-lite/data`）。首次启动时可以选择其他目录，也可以通过 `XIN_LOCK_LITE_DATA_DIR` 环境变量指定。
 
 ```text
 vault.xinlock      当前账册（加密文件）
@@ -91,7 +91,7 @@ config.json        明文设置（主题、字体、字号等；不含账册内�
 lock-guard.json    锁屏失败次数与冷却状态
 ```
 
-- **升级与覆盖安装**不会删除账册，也不会重置你的设置。
+- **升级与覆盖安装**不会删除账册，也不会重置你的设置；旧版本 `xin-lock` 的数据目录会在首次启动时自动迁移到 `xin-lock-lite`。
 - **卸载程序**会询问是否同时删除数据文件，默认保留。选择保留时，重新安装后可继续用原主密码或恢复密钥解锁；选择删除时，会一并移除账册、备份与设置。
 - 将整个数据目录复制到另一台电脑，即可迁移你的账册。
 
@@ -166,7 +166,7 @@ src/               前端（Vue 3 + TypeScript + Vite）
   tests/           前端单元测试
   e2e/             Playwright 端到端测试
 src-tauri/         Rust 后端（Tauri 命令、加密、存储、窗口）
-dist/              v0.1.0 发布文件
+dist/              v0.1.1 发布文件
 ```
 
 ## 参与贡献

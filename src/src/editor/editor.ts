@@ -171,7 +171,7 @@ class PlusWidget extends WidgetType {
     b.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      b.dispatchEvent(new CustomEvent('xinlock-event-plus', { bubbles: true }));
+      b.dispatchEvent(new CustomEvent('xinlocklite-event-plus', { bubbles: true }));
     });
     return b;
   }
@@ -206,7 +206,7 @@ class DividerWidget extends WidgetType {
     x.addEventListener('mousedown', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      x.dispatchEvent(new CustomEvent('xinlock-event-div-x', { bubbles: true }));
+      x.dispatchEvent(new CustomEvent('xinlocklite-event-div-x', { bubbles: true }));
     });
     wrap.append(r1, d, r2, x);
     return wrap;
@@ -396,7 +396,7 @@ export class XinEditor {
     });
 
     // native hooks
-    this.contentDOM.addEventListener('xinlock-event-plus', (e) => {
+    this.contentDOM.addEventListener('xinlocklite-event-plus', (e) => {
       const btn = (e.target as HTMLElement).closest?.('.cm-plus');
       const lineEl = btn?.closest('.cm-line');
       if (!btn || !lineEl) return;
@@ -405,7 +405,7 @@ export class XinEditor {
       if (this.plus && this.plus.lineIndex === idx) this.closePlusMenu();
       else this.openPlusMenu(btn as HTMLElement, idx);
     });
-    this.contentDOM.addEventListener('xinlock-event-div-x', (e) => {
+    this.contentDOM.addEventListener('xinlocklite-event-div-x', (e) => {
       const btn = (e.target as HTMLElement).closest?.('.cm-div-x');
       const lineEl = btn?.closest('.cm-line');
       if (!btn || !lineEl) return;

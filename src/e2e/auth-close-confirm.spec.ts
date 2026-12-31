@@ -23,8 +23,8 @@ const DESC_EN =
 async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<T> {
   return page.evaluate(
     ({ f, a }) => {
-      const mock = (window as unknown as { __xinlock: { mock: Record<string, (...xs: unknown[]) => T> } })
-        .__xinlock.mock;
+      const mock = (window as unknown as { __xinlock_lite: { mock: Record<string, (...xs: unknown[]) => T> } })
+        .__xinlock_lite.mock;
       return mock[f](...a);
     },
     { f: fn, a: args },
@@ -67,7 +67,7 @@ test('D-052 zh recovery-show: × opens confirm; cancel stays on key screen; conf
   await expect(dialog).toHaveAttribute('aria-modal', 'true');
   await expect(dialog).toHaveAttribute('aria-labelledby', 'auth-close-title');
   await expect(dialog).toHaveAttribute('aria-describedby', 'auth-close-desc');
-  await expect(page.locator('#auth-close-title')).toHaveText('关闭鑫锁？');
+  await expect(page.locator('#auth-close-title')).toHaveText('关闭鑫锁.lite？');
   await expect(page.locator('#auth-close-desc')).toHaveText(DESC_ZH);
   await expect(page.locator('#auth-close-cancel')).toHaveText('取消');
   await expect(page.locator('#auth-close-confirm')).toHaveText('确认关闭');
@@ -116,7 +116,7 @@ test('D-052 zh recovery-show-new: native close request opens confirm; cancel sta
   await page.locator('#auth-btn-close').click();
   const dialog = page.locator('#auth-close-dialog');
   await expect(dialog).toBeVisible();
-  await expect(page.locator('#auth-close-title')).toHaveText('关闭鑫锁？');
+  await expect(page.locator('#auth-close-title')).toHaveText('关闭鑫锁.lite？');
   await expect(page.locator('#auth-close-desc')).toHaveText(DESC_ZH);
   expect(await mockCall<number>(page, 'getWindowCloseCalls')).toBe(0);
 
@@ -142,10 +142,10 @@ test('D-052 EN copy on the recovery-show screen', async ({ page }) => {
   await reachRecoveryShow(page);
   await page.locator('#auth-btn-close').click();
   await expect(page.locator('#auth-close-dialog')).toBeVisible();
-  await expect(page.locator('#auth-close-title')).toHaveText('Close XIN-LOCK?');
+  await expect(page.locator('#auth-close-title')).toHaveText('Close xin-lock-lite?');
   await expect(page.locator('#auth-close-desc')).toHaveText(DESC_EN);
   await expect(page.locator('#auth-close-cancel')).toHaveText('Cancel');
-  await expect(page.locator('#auth-close-confirm')).toHaveText('Close XIN-LOCK');
+  await expect(page.locator('#auth-close-confirm')).toHaveText('Close xin-lock-lite');
   await expect(page.locator('#auth-close-cancel')).toBeFocused();
   await page.screenshot({ path: path.join(shotsDir, '02-close-confirm-en-recovery-show.png') });
   await page.locator('#auth-close-cancel').click();

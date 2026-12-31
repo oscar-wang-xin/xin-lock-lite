@@ -891,7 +891,7 @@ function onMaskClick(): void {
       <!-- 15. 关于 -->
       <section class="sec about">
         <div class="about-name">
-          <b>{{ t('XIN-LOCK 鑫锁') }}</b>
+          <b>{{ t('xin-lock-lite · 鑫锁.lite') }}</b>
           <span class="about-dot">·</span>
           <span class="about-ver">v{{ APP_VERSION }}</span>
         </div>

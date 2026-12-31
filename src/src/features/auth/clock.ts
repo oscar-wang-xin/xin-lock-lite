@@ -1,6 +1,6 @@
 /**
  * Auth/auto-lock clock with an optional test offset. Production never sets the offset;
- * e2e can advance it through `window.__xinlock.auth.advanceClock(ms)` instead of
+ * e2e can advance it through `window.__xinlock_lite.auth.advanceClock(ms)` instead of
  * changing the default auto-lock interval in production config.
  */
 let offsetMs = 0;

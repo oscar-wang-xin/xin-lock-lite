@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
       aria-describedby="auth-close-desc"
     >
       <div class="cc-emblem" aria-hidden="true">鑫</div>
-      <h2 id="auth-close-title">{{ t('关闭鑫锁？') }}</h2>
+      <h2 id="auth-close-title">{{ t('关闭鑫锁.lite？') }}</h2>
       <p id="auth-close-desc" class="cc-desc">{{ t('确认已保存好密钥，关闭后将无法再次查看密钥。确认关闭？') }}</p>
       <div class="cc-actions">
         <button id="auth-close-cancel" type="button" class="cc-btn cc-cancel" @click="emit('cancel')">

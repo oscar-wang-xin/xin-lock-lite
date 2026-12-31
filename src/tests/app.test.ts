@@ -66,8 +66,8 @@ describe('W1 shell (App.vue) — default 宣纸 · 墨松 · 浅色', () => {
     const tb = wrapper.find('.titlebar');
     expect(tb.exists()).toBe(true);
     expect(tb.find('.seal').text()).toBe('鑫');
-    expect(tb.find('.brand').text()).toBe('XIN-LOCK');
-    expect(tb.find('.subtitle').text()).toBe('鑫锁 · 本地加密');
+    expect(tb.find('.brand').text()).toBe('xin-lock-lite');
+    expect(tb.find('.subtitle').text()).toBe('鑫锁.lite · 本地加密');
     expect(tb.find('.lock-pill').text()).toBe('已加密 · 仅本机');
     expect(tb.findAll('.tb-btn').map((b) => b.text())).toEqual(['配置', '锁定', '']);
     expect(tb.find('[data-win="min"]').exists()).toBe(true);
@@ -177,7 +177,7 @@ describe('W1 shell — reactive theme / tone / lang / typography switches', () =
     appConfigStore.setConfig({ lang: 'zh' });
     await settle();
     expect(root.lang).toBe('zh-CN');
-    expect(wrapper.find('.subtitle').text()).toBe('鑫锁 · 本地加密');
+    expect(wrapper.find('.subtitle').text()).toBe('鑫锁.lite · 本地加密');
     expect(wrapper.find('.lockstate').text()).toBe('5 分钟锁定');
   });
 

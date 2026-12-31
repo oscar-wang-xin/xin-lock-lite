@@ -228,7 +228,7 @@ test('D-050 F47/F48: auth window controls + language switch inside .window; drag
 
     // max toggles icon/title and mock window state; dblclick blank area toggles too
     const mock = () => page.evaluate(() => {
-      const m = (window as unknown as { __xinlock: { mock: Record<string, () => unknown> } }).__xinlock.mock;
+      const m = (window as unknown as { __xinlock_lite: { mock: Record<string, () => unknown> } }).__xinlock_lite.mock;
       return { close: m.getWindowCloseCalls(), drag: m.getWindowStartDraggingCalls() };
     });
     expect(await mock()).toEqual({ close: 0, drag: 0 });
@@ -365,7 +365,7 @@ test('D-050 F46: #btn-pin sits between lock and window controls; toggles pressed
     });
     expect(toast.visible).toBe(false);
     const calls = await page.evaluate(() => {
-      const m = (window as unknown as { __xinlock: { mock: Record<string, () => unknown> } }).__xinlock.mock;
+      const m = (window as unknown as { __xinlock_lite: { mock: Record<string, () => unknown> } }).__xinlock_lite.mock;
       return { calls: m.getAlwaysOnTopCalls(), on: m.isAlwaysOnTop() };
     });
     expect(calls).toEqual({ calls: [true], on: true });
@@ -375,7 +375,7 @@ test('D-050 F46: #btn-pin sits between lock and window controls; toggles pressed
     await expect(pin).toHaveAttribute('aria-pressed', 'false');
     await expect(pin).toHaveAttribute('title', '窗口始终在最上方');
     const calls2 = await page.evaluate(() => {
-      const m = (window as unknown as { __xinlock: { mock: Record<string, () => unknown> } }).__xinlock.mock;
+      const m = (window as unknown as { __xinlock_lite: { mock: Record<string, () => unknown> } }).__xinlock_lite.mock;
       return m.getAlwaysOnTopCalls();
     });
     expect(calls2).toEqual([true, false]);

@@ -122,7 +122,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AuthFrame sub="鑫锁 · 恢复密钥" label="用恢复密钥解锁">
+  <AuthFrame sub="鑫锁.lite · 恢复密钥" label="用恢复密钥解锁">
     <template v-if="authState.screen === 'recovery-step1'">
       <div id="recover-step1">
         <h1 class="auth-title">{{ t('用恢复密钥解锁') }}</h1>

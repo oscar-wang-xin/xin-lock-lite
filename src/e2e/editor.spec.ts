@@ -73,13 +73,13 @@ test.describe('W2 编辑器 · 打开即写 / 基础编辑', () => {
     const ph = page.locator('.cm-placeholder');
     await expect(ph).toBeVisible();
     await expect(ph).toContainText('写点什么');
-    await expect.poll(() => page.evaluate(() => (window as any).__xinlock.editorState().focused)).toBe(false);
+    await expect.poll(() => page.evaluate(() => (window as any).__xinlock_lite.editorState().focused)).toBe(false);
 
     const paper = await page.locator('.paper').boundingBox();
     await page.mouse.click(paper!.x + paper!.width / 2, paper!.y + 220);
-    await expect.poll(() => page.evaluate(() => (window as any).__xinlock.editorState().focused)).toBe(true);
-    await page.keyboard.type('你好 XIN-LOCK');
-    expect((await state(page)).lines[0].text).toBe('你好 XIN-LOCK');
+    await expect.poll(() => page.evaluate(() => (window as any).__xinlock_lite.editorState().focused)).toBe(true);
+    await page.keyboard.type('你好 xin-lock-lite');
+    expect((await state(page)).lines[0].text).toBe('你好 xin-lock-lite');
     await expect(ph).toHaveCount(0);
     await page.screenshot({ path: `${SHOTS}/01-open-and-type.png` });
   });
@@ -92,14 +92,14 @@ test.describe('W2 编辑器 · 打开即写 / 基础编辑', () => {
     let s = await state(page);
     expect(s.lines.map((l: any) => l.text)).toEqual(['abc', 'def']);
 
-    await page.evaluate(() => (window as any).__xinlock.typeAt(1, 0));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(1, 0));
     await page.keyboard.press('Backspace');
     s = await state(page);
     expect(s.lines.map((l: any) => l.text)).toEqual(['abcdef']);
 
     // Delete：行尾删除合并下一行
     await setLines(page, [tl('abc'), tl('def')]);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(0, 3));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(0, 3));
     await page.keyboard.press('Delete');
     s = await state(page);
     expect(s.lines.map((l: any) => l.text)).toEqual(['abcdef']);
@@ -122,7 +122,7 @@ test.describe('W2 编辑器 · 行内格式 / 撤销重做', () => {
 
   test('选区/整行 B/I/S；再次执行取消；空行提示；基线模式失焦恢复样式', async ({ page }) => {
     await setLines(page, [tl('hello world')]);
-    await page.evaluate(() => (window as any).__xinlock.selectByLineCol([0, 0], [0, 5]));
+    await page.evaluate(() => (window as any).__xinlock_lite.selectByLineCol([0, 0], [0, 5]));
     await page.keyboard.press('Control+b');
     let s = await state(page);
     expect(s.lines[0].text).toBe('hello world');
@@ -131,7 +131,7 @@ test.describe('W2 编辑器 · 行内格式 / 撤销重做', () => {
     expect(await toastText(page)).toBe('已加粗所选文字');
     await expect(page.locator('.cm-line .cm-fm-b')).toHaveText('hello');
 
-    await page.evaluate(() => (window as any).__xinlock.selectByLineCol([0, 0], [0, 5]));
+    await page.evaluate(() => (window as any).__xinlock_lite.selectByLineCol([0, 0], [0, 5]));
     await page.keyboard.press('Control+b');
     s = await state(page);
     expect(s.lines[0].styles ?? []).toEqual([]);
@@ -213,14 +213,14 @@ test.describe('W2 编辑器 · 行内格式 / 撤销重做', () => {
     await resetEmpty(page);
     await page.keyboard.type('secret');
     await sleep(page, 520);
-    await page.evaluate(() => (window as any).__xinlock.lock());
+    await page.evaluate(() => (window as any).__xinlock_lite.lock());
     const s = await state(page);
     expect(s.docText).toBe('');
     await page.keyboard.press('Control+z');
     expect(await toastText(page)).toBe('没有可撤销的操作');
-    expect(await page.evaluate(() => (window as any).__xinlock.getDoc().tabs[0].lines[0].text)).toBe('');
-    await page.evaluate(() => (window as any).__xinlock.unlock());
-    await page.evaluate(() => (window as any).__xinlock.focus());
+    expect(await page.evaluate(() => (window as any).__xinlock_lite.getDoc().tabs[0].lines[0].text)).toBe('');
+    await page.evaluate(() => (window as any).__xinlock_lite.unlock());
+    await page.evaluate(() => (window as any).__xinlock_lite.focus());
     await page.keyboard.type('ok');
     expect((await state(page)).docText).toContain('ok');
   });
@@ -299,7 +299,7 @@ test.describe('W2 编辑器 · 菜单 / 快捷输入 / 自定义', () => {
 
   test('/ 菜单格式项 + AI 模版：删片段应用格式并失焦；5 行模版空行复用、一步撤销', async ({ page }) => {
     await setLines(page, [tl('重点内容')]);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(0, 4));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(0, 4));
     await page.keyboard.type(' /jc');
     expect(await menuItems(page, '#slash-menu')).toEqual(['加粗']);
     await page.keyboard.press('Enter');
@@ -330,7 +330,7 @@ test.describe('W2 编辑器 · 菜单 / 快捷输入 / 自定义', () => {
     expect(s.lines.map((l: any) => l.text)).toEqual(['']);
 
     await setLines(page, [tl('已有内容')]);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(0, 4));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(0, 4));
     await page.keyboard.type(' /ai');
     await page.keyboard.press('Enter');
     s = await state(page);
@@ -405,7 +405,7 @@ test.describe('W2 编辑器 · 菜单 / 快捷输入 / 自定义', () => {
     // 收起 → 写回配置并隐藏
     await page.locator('.quickcollapse').click();
     await expect(page.locator('.quickbar')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).__xinlock.getConfig().showQuickbar)).toBe(false);
+    expect(await page.evaluate(() => (window as any).__xinlock_lite.getConfig().showQuickbar)).toBe(false);
     await setConfig(page, { showQuickbar: true });
     await expect(page.locator('.quickbar')).toBeVisible();
 
@@ -431,7 +431,7 @@ test.describe('W2 编辑器 · 装饰 / 剪贴板 / 分隔线', () => {
       tl('超过八个字的标签名：不解析'),
       tl(''),
     ]);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(8, 0));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(8, 0));
     await page.waitForTimeout(60);
     const lines = page.locator('.cm-line');
     await expect(lines.nth(0).locator('.cm-lbl')).toHaveText('账号：');
@@ -454,7 +454,7 @@ test.describe('W2 编辑器 · 装饰 / 剪贴板 / 分隔线', () => {
 
   test('旧行与划掉续行（Ctrl+Shift+X）：同标签前缀、旧行不重复划、一步撤销；旧行搜索高亮区分', async ({ page }) => {
     await setLines(page, [tl('密码：OldPass'), tl('下一行')]);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(0, 3));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(0, 3));
     await page.keyboard.press('Control+Shift+X');
     let s = await state(page);
     expect(s.lines.map((l: any) => ({ text: l.text, old: !!l.old }))).toEqual([
@@ -472,7 +472,7 @@ test.describe('W2 编辑器 · 装饰 / 剪贴板 / 分隔线', () => {
       { text: '下一行', old: false },
     ]);
 
-    await page.evaluate(() => (window as any).__xinlock.setSearch('关键词'));
+    await page.evaluate(() => (window as any).__xinlock_lite.setSearch('关键词'));
     await setLines(page, [tl('关键词 普通'), tl('关键词 旧行', { old: true })]);
     await page.waitForTimeout(60);
     expect((await state(page)).searchCount).toBe(2);
@@ -482,7 +482,7 @@ test.describe('W2 编辑器 · 装饰 / 剪贴板 / 分隔线', () => {
       return { normal: getComputedStyle(normal).backgroundImage, old: getComputedStyle(old).backgroundImage };
     });
     expect(bgs.normal).not.toBe(bgs.old);
-    await page.evaluate(() => (window as any).__xinlock.setSearch(''));
+    await page.evaluate(() => (window as any).__xinlock_lite.setSearch(''));
 
     await setLines(page, [tl('普通一行')]);
     await page.keyboard.press('Control+Shift+X');
@@ -569,7 +569,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
 
     await cdp.send('Input.imeSetComposition', { text: 'zhong', selectionStart: 5, selectionEnd: 5 });
     await sleep(page, 50);
-    expect(await page.evaluate(() => (window as any).__xinlock.isComposing())).toBe(true);
+    expect(await page.evaluate(() => (window as any).__xinlock_lite.isComposing())).toBe(true);
     const enterDuringComp = await page.evaluate(() => {
       const content = document.querySelector('.cm-content') as HTMLElement;
       const ev = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 229, which: 229, isComposing: true, bubbles: true, cancelable: true });
@@ -584,7 +584,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
     await sleep(page, 60);
     s = await state(page);
     expect(s.lines.length).toBe(1);
-    expect(await page.evaluate(() => (window as any).__xinlock.isComposing())).toBe(false);
+    expect(await page.evaluate(() => (window as any).__xinlock_lite.isComposing())).toBe(false);
   });
 
   test('横线对齐 spot check：3 字体 × 3 规则，行盒高度为 lh 整数倍且无横向溢出', async ({ page }) => {
@@ -621,7 +621,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
   test('性能 smoke：粘贴 1000 行 ≤ 1s、可继续编辑；搜索高亮 500 处 ≤ 300ms', async ({ page }) => {
     test.setTimeout(120000);
     await resetEmpty(page);
-    await page.evaluate(() => (window as any).__xinlock.typeAt(0, 0));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(0, 0));
     const result = await page.evaluate(async () => {
       const text = Array.from({ length: 1000 }, (_, i) => `第 ${i + 1} 行 粘贴内容 账号 ${i + 1}`).join('\n');
       const dt = new DataTransfer();
@@ -632,7 +632,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
       const syncMs = performance.now() - t0;
       await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
       const totalMs = performance.now() - t0;
-      const s = (window as any).__xinlock.editorState();
+      const s = (window as any).__xinlock_lite.editorState();
       return { syncMs, totalMs, lineCount: s.lines.length, first: s.lines[0].text, last: s.lines[999].text };
     });
     expect(result.lineCount).toBe(1000);
@@ -645,7 +645,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
     expect(s.lines.length).toBe(1000);
     expect(s.lines[999].text.endsWith('XYZ')).toBe(true);
 
-    await page.evaluate(() => (window as any).__xinlock.typeAt(500, 5));
+    await page.evaluate(() => (window as any).__xinlock_lite.typeAt(500, 5));
     await page.keyboard.insertText('插入成功');
     s = await state(page);
     expect(s.lines.length).toBe(1000);
@@ -654,13 +654,13 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
     // 500 处搜索高亮
     await setLines(page, Array.from({ length: 500 }, (_, i) => tl(`关键词 第 ${i + 1} 行`)));
     const t0 = Date.now();
-    await page.evaluate(() => (window as any).__xinlock.setSearch('关键词'));
+    await page.evaluate(() => (window as any).__xinlock_lite.setSearch('关键词'));
     await page.waitForTimeout(20);
     const searchMs = Date.now() - t0 - 20;
     s = await state(page);
     expect(s.searchCount).toBe(500);
     expect(searchMs).toBeLessThan(300);
-    await page.evaluate(() => (window as any).__xinlock.setSearch(''));
+    await page.evaluate(() => (window as any).__xinlock_lite.setSearch(''));
   });
 
   test('设置联动：行号开关、主题/明暗变量、字体/字号/行距/字色实时生效', async ({ page }) => {
@@ -688,7 +688,7 @@ test.describe('W2 编辑器 · IME / 对齐 / 性能 / 设置联动', () => {
         lh: cs.lineHeight,
         ff: cs.fontFamily,
         bodyInk: getComputedStyle(root).getPropertyValue('--body-ink').trim(),
-        inkIdx: (window as any).__xinlock.getConfig().ink,
+        inkIdx: (window as any).__xinlock_lite.getConfig().ink,
       };
     });
     expect(styles.theme).toBe('ye');

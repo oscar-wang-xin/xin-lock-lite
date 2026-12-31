@@ -3,18 +3,18 @@ import { collectErrors, gotoUnlock, sampleSeed, unlockViaUi } from './auth-helpe
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
-const DEFAULT_DIR = 'D:\\DOCS\\xin-lock\\data\\';
-const CUSTOM_DIR = 'D:\\XIN-LOCK-Data\\';
+const DEFAULT_DIR = 'D:\\DOCS\\xin-lock-lite\\data\\';
+const CUSTOM_DIR = 'D:\\xin-lock-lite-data\\';
 
-type X = { __xinlock: any };
+type X = { __xinlock_lite: any };
 
 async function mockState(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as X).__xinlock.mock.state());
+  return page.evaluate(() => (window as unknown as X).__xinlock_lite.mock.state());
 }
 
 async function gotoFirstRun(page: Page, seed: Record<string, unknown>): Promise<void> {
   await page.addInitScript((s) => {
-    (window as unknown as Record<string, unknown>).__XINLOCK_MOCK_SEED__ = s;
+    (window as unknown as Record<string, unknown>).__XINLOCK_LITE_MOCK_SEED__ = s;
   }, seed);
   await page.goto('/');
   await page.waitForSelector('#firstrun-datadir');
@@ -126,9 +126,9 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
   });
 
   test('browse: fills picked folder and clears errors', async ({ page }) => {
-    await gotoFirstRun(page, { ...baseFresh, pickFolderResult: 'D:\\XIN-LOCK-Pick\\' });
+    await gotoFirstRun(page, { ...baseFresh, pickFolderResult: 'D:\\xin-lock-lite-Pick\\' });
     await page.click('#firstrun-browse');
-    await expect(page.locator('#firstrun-datadir')).toHaveValue('D:\\XIN-LOCK-Pick\\');
+    await expect(page.locator('#firstrun-datadir')).toHaveValue('D:\\xin-lock-lite-Pick\\');
     const st = await mockState(page);
     expect(st.pickFolderCalls).toBe(1);
     expect(st.confirmFirstRunCalls).toEqual([]);
@@ -210,7 +210,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     expect(st.confirmFirstRunCalls).toEqual([CUSTOM_DIR]);
     expect(st.firstRun).toBe(false);
     expect(st.isCustom).toBe(true);
-    expect(st.dataDir).toBe('D:\\XIN-LOCK-Data');
+    expect(st.dataDir).toBe('D:\\xin-lock-lite-data');
   });
 
   test('confirm custom via Enter in the input', async ({ page }) => {
@@ -222,7 +222,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await expect(page.locator('#setup-pw1')).toBeFocused();
     const st = await mockState(page);
     expect(st.isCustom).toBe(true);
-    expect(st.dataDir).toBe('D:\\XIN-LOCK-Data');
+    expect(st.dataDir).toBe('D:\\xin-lock-lite-data');
   });
 
   test('relative path → localized error, stays in modal; fix to valid path then succeeds', async ({
@@ -232,7 +232,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await page.fill('#firstrun-datadir', 'relative\\dir');
     await page.click('#firstrun-confirm');
     await expect(page.locator('#firstrun-error')).toHaveText(
-      '请输入完整的目录路径（例如 D:\\XIN-LOCK-Data）',
+      '请输入完整的目录路径（例如 D:\\xin-lock-lite-data）',
     );
     await expect(page.locator('#firstrun-error')).toHaveAttribute('role', 'alert');
     await expect(page.locator('#firstrun-data-dir-dialog')).toBeVisible();
@@ -251,7 +251,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     st = await mockState(page);
     expect(st.firstRun).toBe(false);
     expect(st.isCustom).toBe(true);
-    expect(st.dataDir).toBe('D:\\XIN-LOCK-Data');
+    expect(st.dataDir).toBe('D:\\xin-lock-lite-data');
   });
 
   test('empty input confirms as default (no pointer)', async ({ page }) => {
@@ -351,7 +351,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await page.fill('#firstrun-datadir', 'relative');
     await page.click('#firstrun-confirm');
     await expect(page.locator('#firstrun-error')).toHaveText(
-      'Enter a full folder path (for example D:\\XIN-LOCK-Data).',
+      'Enter a full folder path (for example D:\\xin-lock-lite-data).',
     );
     expect(await page.locator('#firstrun-error').innerText()).not.toMatch(/[\u4e00-\u9fff]/);
   });
@@ -370,7 +370,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
       page,
       sampleSeed({
         config: { lang: 'en' },
-        dataDir: 'D:\\XIN-LOCK-Data',
+        dataDir: 'D:\\xin-lock-lite-data',
         defaultDataDir: DEFAULT_DIR,
         isCustom: true,
       }),
@@ -379,7 +379,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await page.locator('#btn-settings').click();
     const drawer = page.locator('#drawer');
     await expect(drawer).toHaveClass(/open/);
-    await expect(drawer.locator('.data-dir')).toHaveText('D:\\XIN-LOCK-Data');
+    await expect(drawer.locator('.data-dir')).toHaveText('D:\\xin-lock-lite-data');
     await expect(drawer).toContainText('Custom folder');
     await drawer.locator('#btn-reset-data').click();
     const dialog = page.locator('#reset-data-dir-dialog');
@@ -399,10 +399,10 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
       page,
       sampleSeed({
         config: { lang: 'en' },
-        dataDir: 'D:\\XIN-LOCK-Data',
+        dataDir: 'D:\\xin-lock-lite-data',
         defaultDataDir: DEFAULT_DIR,
         isCustom: true,
-        pickFolderResult: 'D:\\XIN-LOCK-New\\',
+        pickFolderResult: 'D:\\xin-lock-lite-New\\',
       }),
     );
     await unlockViaUi(page);
@@ -414,7 +414,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('h2')).toHaveText('Change data folder');
     await expect(dialog.locator('.mdir span')).toHaveText('Selected folder');
-    await expect(dialog.locator('.mdir code')).toHaveText('D:\\XIN-LOCK-New\\');
+    await expect(dialog.locator('.mdir code')).toHaveText('D:\\xin-lock-lite-New\\');
     await expect(dialog.locator('#change-data-dir-cancel')).toHaveText('Cancel');
     await expect(dialog.locator('#change-data-dir-confirm')).toHaveText('Confirm change');
     const text = await dialog.innerText();
@@ -429,7 +429,7 @@ test.describe('D-064 / D-066 (v0.17) first-run data folder chooser', () => {
     await gotoUnlock(
       page,
       sampleSeed({
-        dataDir: 'D:\\XIN-LOCK-Data',
+        dataDir: 'D:\\xin-lock-lite-data',
         defaultDataDir: DEFAULT_DIR,
         isCustom: true,
       }),

@@ -1,5 +1,5 @@
 /**
- * XIN-LOCK 编辑器核心模型（与框架 / CodeMirror 解耦的纯 TS）。
+ * xin-lock-lite 编辑器核心模型（与框架 / CodeMirror 解耦的纯 TS）。
  *
  * 持久模型
  *   Line = { kind:'text'|'divider', text:string, styles?: {s,e,k}[], old?: boolean }

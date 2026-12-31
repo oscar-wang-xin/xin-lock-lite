@@ -106,11 +106,11 @@ test('01 first-run: validation → recovery-show (key once, copy, ack) → app; 
   await page.goto('/');
   await page.waitForSelector('#setup-form');
 
-  await expect(page.locator('.auth-brand')).toHaveText('XIN-LOCK');
-  await expect(page.locator('.auth-sub')).toHaveText('鑫锁 · 首次使用');
+  await expect(page.locator('.auth-brand')).toHaveText('xin-lock-lite');
+  await expect(page.locator('.auth-sub')).toHaveText('鑫锁.lite · 首次使用');
   await expect(page.locator('.auth-title')).toHaveText('设置主密码');
   await expect(page.locator('.auth-desc')).toContainText('主密码是打开这本账册的唯一钥匙');
-  await expect(page.locator('.auth-proto')).toHaveText('XIN-LOCK 鑫锁 · v0.1.0');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.1');
   await expect(page.locator('.auth-foot')).toHaveText('无需联网 · 加密存储');
   await expect(page.locator('body')).not.toContainText('未启用真实加密');
   await expect(page.locator('#setup-skip')).toHaveText('稍后设置（不推荐）');
@@ -216,7 +216,7 @@ test('02 first-run skip: confirm modal → create without recovery → lock → 
 test('03 unlock: layout 600, empty/wrong/correct password, lock clears plaintext', async ({ page }) => {
   const errors = collectErrors(page);
   await gotoUnlock(page, sampleSeed());
-  await expect(page.locator('.auth-sub')).toHaveText('鑫锁 · 本地加密');
+  await expect(page.locator('.auth-sub')).toHaveText('鑫锁.lite · 本地加密');
   await expect(page.locator('#lock-pw')).toHaveAttribute('placeholder', '输入主密码开封');
   await expect(page.locator('#lock-btn')).toHaveText('开封');
 
@@ -267,11 +267,11 @@ test('04 lock entries: lock button, shortcut Ctrl+Shift+Q, idle auto-lock + acti
   // 3) auto-lock idle timer: debug clock (production default remains 5 min)
   await unlockViaUi(page);
   expect(await page.evaluate(() => {
-    const s = (window as any).__xinlock;
+    const s = (window as any).__xinlock_lite;
     return s.auth.getAutoLockMinutes();
   })).toBe(5);
   const notYet = await page.evaluate(() => {
-    const s = (window as any).__xinlock;
+    const s = (window as any).__xinlock_lite;
     s.auth.advanceClock(4 * 60_000);
     // Activity resets the idle baseline.
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
@@ -282,7 +282,7 @@ test('04 lock entries: lock button, shortcut Ctrl+Shift+Q, idle auto-lock + acti
   await expect(page.locator('.titlebar')).toBeVisible();
 
   const fired = await page.evaluate(() => {
-    const s = (window as any).__xinlock;
+    const s = (window as any).__xinlock_lite;
     s.auth.advanceClock(2 * 60_000);
     return s.auth.checkAutoLock();
   });
@@ -432,7 +432,7 @@ test('07 corrupt main: backups local time, corrupt marked, default latest usable
   await expect(page.locator('.corrupt-title')).toHaveText('无法打开这本账册');
   await expect(page.locator('.corrupt-desc')).toContainText('vault.xinlock 可能已损坏');
   await expect(page.locator('.corrupt-desc')).toContainText('替换前会把当前文件留底');
-  await expect(page.locator('.auth-proto')).toHaveText('XIN-LOCK 鑫锁 · v0.1.0');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.1');
   await expect(page.locator('.auth-foot')).toHaveCount(0);
   await shot(page, '13-corrupt.png');
 
@@ -586,7 +586,7 @@ test('11 English: first-run copy via language switch; unlock + recovery step1/2 
   await expect(page.locator('#setup-form button[type="submit"]')).toHaveText('Seal & start');
   await expect(page.locator('#setup-skip')).toHaveText('Set up later (not recommended)');
   await expect(page.locator('.auth-foot')).toHaveText('Works offline · encrypted storage');
-  await expect(page.locator('.auth-proto')).toHaveText('XIN-LOCK · v0.1.0');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.1');
   await shot(page, '18-en-first-run.png');
 
   // Validation error copy is English as well.
@@ -610,7 +610,7 @@ test('12 English unlock + recovery step1/2', async ({ page }) => {
   await page.fill('#lock-pw', 'bad');
   await page.click('#lock-btn');
   await expect(page.locator('#lock-error')).toHaveText('Incorrect master password — try again');
-  await expect(page.locator('.auth-proto')).toHaveText('XIN-LOCK · v0.1.0');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.1');
 
   await page.click('#lock-recover');
   await page.waitForSelector('#recover-form');
@@ -659,7 +659,7 @@ test('13 titlebar window controls and drag/double-click call bridge without erro
   // double-click titlebar (non-button area) toggles maximize; no error while on auth screen? still same TitleBar gone.
   await unlockViaUi(page);
   const dragCalls = () =>
-    page.evaluate(() => (window as any).__xinlock.mock.getWindowStartDraggingCalls() as number);
+    page.evaluate(() => (window as any).__xinlock_lite.mock.getWindowStartDraggingCalls() as number);
   const dragBeforeDbl = await dragCalls();
   await page.locator('.titlebar .brand').dblclick();
   await expect(maxBtn).toHaveAttribute('title', '还原');

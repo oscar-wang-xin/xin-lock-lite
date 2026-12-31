@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  XIN-LOCK 鑫锁 · 正式应用图标生成脚本（朱砂方印「鑫」）。
+  xin-lock-lite · 鑫锁.lite · 正式应用图标生成脚本（朱砂方印「鑫」）。
 
 .DESCRIPTION
   生成 src-tauri/icons/ 下的全部 Windows / Tauri 图标：

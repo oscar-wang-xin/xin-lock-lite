@@ -44,7 +44,7 @@ impl RecoveryKeyError {
 }
 
 fn alphabet_index(c: char) -> Option<u8> {
-// 非 ASCII 字符不得按 `as u8` 截断后误匹配（如 U+0141 'Ł' 截断成 'A'）。
+    // 非 ASCII 字符不得按 `as u8` 截断后误匹配（如 U+0141 'Ł' 截断成 'A'）。
     if !c.is_ascii() {
         return None;
     }

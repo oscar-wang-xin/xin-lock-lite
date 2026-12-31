@@ -13,8 +13,8 @@ test.beforeAll(() => {
 async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<T> {
   return page.evaluate(
     ({ f, a }) => {
-      const mock = (window as unknown as { __xinlock: { mock: Record<string, (...xs: unknown[]) => T> } })
-        .__xinlock.mock;
+      const mock = (window as unknown as { __xinlock_lite: { mock: Record<string, (...xs: unknown[]) => T> } })
+        .__xinlock_lite.mock;
       return mock[f](...a);
     },
     { f: fn, a: args },
@@ -23,15 +23,15 @@ async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<
 async function typeInEditor(page: Page, text: string): Promise<void> {
   await page.locator('.cm-content').click();
   await page.evaluate(() => {
-    (window as unknown as { __xinlock: { typeAt: (line: number, col: number) => void } }).__xinlock.typeAt(0, 0);
+    (window as unknown as { __xinlock_lite: { typeAt: (line: number, col: number) => void } }).__xinlock_lite.typeAt(0, 0);
   });
   await page.keyboard.type(text);
 }
 async function docIncludes(page: Page, text: string): Promise<boolean> {
   return page.evaluate((needle) => {
     const doc = (window as unknown as {
-      __xinlock: { getDoc: () => { tabs: { lines: { text?: string }[] }[] } };
-    }).__xinlock.getDoc();
+      __xinlock_lite: { getDoc: () => { tabs: { lines: { text?: string }[] }[] } };
+    }).__xinlock_lite.getDoc();
     return JSON.stringify(doc).includes(needle);
   }, text);
 }
@@ -56,8 +56,8 @@ test('W7b close-request 02: dirty + save fails → guard opens, retry succeeds t
   await typeInEditor(page, 'CLOSE-GUARD ');
   // Two native close requests in the same tick (Alt+F4 burst): only one flow starts.
   await page.evaluate(() => {
-    const mock = (window as unknown as { __xinlock: { mock: { emitCloseRequested: () => void } } })
-      .__xinlock.mock;
+    const mock = (window as unknown as { __xinlock_lite: { mock: { emitCloseRequested: () => void } } })
+      .__xinlock_lite.mock;
     mock.emitCloseRequested();
     mock.emitCloseRequested();
   });

@@ -225,7 +225,7 @@ function onDragStart(e: DragEvent, tab: ShellTab): void {
   dragId.value = tab.id;
   if (e.dataTransfer) {
     e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/x-xinlock-tab', tab.id);
+    e.dataTransfer.setData('text/x-xinlocklite-tab', tab.id);
   }
 }
 
@@ -240,7 +240,7 @@ function onDragOver(e: DragEvent, tab: ShellTab): void {
 
 function onDrop(e: DragEvent, tab: ShellTab): void {
   e.preventDefault();
-  const id = dragId.value || e.dataTransfer?.getData('text/x-xinlock-tab') || '';
+  const id = dragId.value || e.dataTransfer?.getData('text/x-xinlocklite-tab') || '';
   const after = dragAfter.value;
   clearDrag();
   if (!id || id === tab.id) return;

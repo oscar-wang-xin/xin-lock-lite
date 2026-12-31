@@ -62,7 +62,7 @@ pub fn validate_kdf_spec(spec: KdfSpec) -> Result<(), AppError> {
     let ok_m = (M_KIB_MIN..=M_KIB_MAX).contains(&spec.m_kib);
     let ok_t = (T_MIN..=T_MAX).contains(&spec.t);
     let ok_p = (P_MIN..=P_MAX).contains(&spec.p);
-// 总代价上限（u64 防溢出）。
+    // 总代价上限（u64 防溢出）。
     let ok_cost = u64::from(spec.m_kib) * u64::from(spec.t) <= MAX_KDF_COST;
     if ok_m && ok_t && ok_p && ok_cost {
         Ok(())
@@ -118,7 +118,7 @@ pub fn derive_argon2id(
 ) -> Result<Zeroizing<[u8; DEK_LEN]>, AppError> {
     validate_kdf_spec(spec)?;
     validate_salt_len(salt)?;
-// header / 参数越界仍按 CorruptFile（见上方校验）；资源 / 运行期失败按 IO 错误区分。
+    // header / 参数越界仍按 CorruptFile（见上方校验）；资源 / 运行期失败按 IO 错误区分。
     let params = Params::new(spec.m_kib, spec.t, spec.p, Some(DEK_LEN))
         .map_err(|e| AppError::Io(format!("Argon2id 参数无效：{e}")))?;
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
@@ -267,12 +267,12 @@ pub fn select_calibration(elapsed_secs: &[f64]) -> (usize, bool, Option<&'static
 /// 说明：仅在创建账册 / 轮换（重设主密码、生成恢复密钥）时调用；
 /// 解锁只按 header 中记录的 m/t/p 执行，不调用本函数。
 pub fn calibrate_argon2id() -> Result<CalibrationResult, AppError> {
-    let password = b"xin-lock-argon2-calibration";
+    let password = b"xin-lock-lite-argon2-calibration";
     let salt = [0x5Au8; SALT_LEN];
     calibrate_argon2id_with(|spec| {
         let start = Instant::now();
         // 固定合法参数 + 固定 salt，结果不影响计时外用途。
-// 派生失败必须上抛为 Err，由校准逻辑跳过该候选，不能把失败当 0s 计时。
+        // 派生失败必须上抛为 Err，由校准逻辑跳过该候选，不能把失败当 0s 计时。
         derive_argon2id(password, &salt, spec)?;
         Ok(start.elapsed().as_secs_f64())
     })
@@ -345,7 +345,7 @@ mod tests {
         let key = generate_dek();
         let nonce = generate_nonce();
         let aad = b"XIN-LOCK/vault/v2/payload/vid/1";
-        let pt = b"hello xin-lock";
+        let pt = b"hello xin-lock-lite";
         let ct = aead_seal(&key, &nonce, pt, aad).unwrap();
         assert_eq!(ct.len(), pt.len() + TAG_LEN);
         assert_eq!(&*aead_open(&key, &nonce, &ct, aad).unwrap(), pt);
@@ -514,7 +514,7 @@ mod tests {
         assert!(validate_kdf_spec(r.selected).is_ok());
     }
 
-// ---- KDF 上限收紧 ----
+    // ---- KDF 上限收紧 ----
 
     #[test]
     fn kdf_limits_tightened_rv9() {
@@ -558,7 +558,7 @@ mod tests {
         assert!(validate_kdf_spec(KdfSpec::new(u32::MAX, u32::MAX, 1)).is_err());
     }
 
-// ---- 校准早停 ----
+    // ---- 校准早停 ----
 
     #[test]
     fn calibration_early_stops_at_first_candidate_in_range_rv3() {

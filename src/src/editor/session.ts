@@ -887,9 +887,9 @@ export function clearOldLines(tabId: string): number {
   return removed;
 }
 
-/* ---------- e2e / dev hooks on window.__xinlock ---------- */
+/* ---------- e2e / dev hooks on window.__xinlock_lite ---------- */
 
-export interface XinlockEditorHooks {
+export interface XinlockLiteEditorHooks {
   getDoc: () => VaultDoc;
   setDoc: (doc: unknown) => VaultDoc;
   getStats: () => DocStats;
@@ -937,7 +937,7 @@ export interface XinlockEditorHooks {
 
 declare global {
   interface Window {
-    __xinlock?: Record<string, unknown>;
+    __xinlock_lite?: Record<string, unknown>;
   }
 }
 
@@ -945,8 +945,8 @@ function installHooks(): void {
   if (typeof window === 'undefined') return;
  // test hooks must not exist in the shipped Tauri app.
   if (isTauriRuntime()) return;
-  const base = window.__xinlock ?? {};
-  const hooks: XinlockEditorHooks = {
+  const base = window.__xinlock_lite ?? {};
+  const hooks: XinlockLiteEditorHooks = {
     getDoc: () => getDoc(),
     setDoc: (doc) => setDoc(doc, { clean: true, emit: true }),
     getStats: () => ({ ...docState.stats, passwords: { ...docState.stats.passwords }, parts: docState.stats.parts.map((p) => ({ ...p })) }),
@@ -1009,7 +1009,7 @@ function installHooks(): void {
     setShortcut: (action, combo) => setShortcut(action, combo),
     resetShortcuts: () => resetShortcuts(),
   };
-  window.__xinlock = { ...base, ...hooks };
+  window.__xinlock_lite = { ...base, ...hooks };
   void hideToast;
 }
 

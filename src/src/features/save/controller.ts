@@ -399,8 +399,8 @@ function installSaveHooks(): void {
   if (typeof window === 'undefined') return;
  // test hooks must not exist in the shipped Tauri app.
   if (isTauriRuntime()) return;
-  const w = window as unknown as { __xinlock?: Record<string, unknown> };
-  const base = w.__xinlock ?? {};
+  const w = window as unknown as { __xinlock_lite?: Record<string, unknown> };
+  const base = w.__xinlock_lite ?? {};
   const save = {
     state: () => ({ ...saveState }),
     saveNow: () => saveNow(),
@@ -408,7 +408,7 @@ function installSaveHooks(): void {
     hasUnsavedChanges: () => hasUnsavedChanges(),
     formatLocalTimeHms: (iso: string | null | undefined) => formatLocalTimeHms(iso),
   };
-  w.__xinlock = { ...base, save };
+  w.__xinlock_lite = { ...base, save };
 }
 
 installSaveHooks();

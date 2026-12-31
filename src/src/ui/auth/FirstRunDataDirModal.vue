@@ -44,7 +44,7 @@ function firstRunErrorText(e: unknown): string {
   ];
   if (known && !genericKeys.includes(known)) return tDynamic(known);
   if (msg.includes('数据目录路径无效') || msg.includes('完整')) {
-    return t('请输入完整的目录路径（例如 D:\\XIN-LOCK-Data）');
+    return t('请输入完整的目录路径（例如 D:\\xin-lock-lite-data）');
   }
   if (msg.includes('目标不是目录')) return t('所选路径不是文件夹，请重新选择');
   if (msg.includes('内部的目录')) return t('不能选择默认目录内部的目录');

@@ -110,7 +110,7 @@ watch(showDirModal, (visible) => {
 </script>
 
 <template>
-  <AuthFrame sub="鑫锁 · 首次使用" label="设置主密码">
+  <AuthFrame sub="鑫锁.lite · 首次使用" label="设置主密码">
     <h1 class="auth-title">{{ t('设置主密码') }}</h1>
     <p class="auth-desc">
       {{ t('主密码是打开这本账册的唯一钥匙，只存在你的脑子里。忘记时可凭恢复密钥重置。') }}

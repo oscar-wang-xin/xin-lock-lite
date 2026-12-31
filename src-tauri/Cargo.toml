@@ -1,18 +1,18 @@
 [package]
-name = "xin-lock"
-version = "0.1.0"
-description = "XIN-LOCK — local encrypted notebook"
-authors = ["XIN-LOCK contributors"]
+name = "xin-lock-lite"
+version = "0.1.1"
+description = "xin-lock-lite — local encrypted notebook"
+authors = ["xin-lock-lite contributors"]
 license = "Apache-2.0"
 edition = "2021"
 rust-version = "1.92"
 
 [lib]
-name = "xin_lock_lib"
+name = "xin_lock_lite_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "xin-lock"
+name = "xin-lock-lite"
 path = "src/main.rs"
 
 [build-dependencies]

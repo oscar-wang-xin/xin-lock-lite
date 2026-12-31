@@ -42,9 +42,9 @@ describe('bridge runtime + window commands (W7a)', () => {
     expect(typeof st.exists).toBe('boolean');
     expect(typeof st.backups).toBe('number');
     const dir = await bridge.get_data_dir();
-    expect(dir.path).toBe('mock://XIN-LOCK');
+    expect(dir.path).toBe('mock://xin-lock-lite');
     expect(dir.isCustom).toBe(false);
-    expect(dir.defaultPath).toBe('mock://XIN-LOCK');
+    expect(dir.defaultPath).toBe('mock://xin-lock-lite');
     expect(dir.customUnavailable).toBe(false);
     expect(dir.customPath).toBeNull();
     expect(dir.firstRun).toBe(false);
@@ -52,32 +52,32 @@ describe('bridge runtime + window commands (W7a)', () => {
 
   it('D-063 mock data dir switching, picker and error injection', async () => {
     const b = createMockBridge({
-      dataDir: 'D:\\XIN-LOCK-DATA',
+      dataDir: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
-      pickFolderResult: 'D:\\XIN-LOCK-NEW',
+      defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
+      pickFolderResult: 'D:\\xin-lock-lite-NEW',
       existingVaultDirs: ['D:\\OTHER-VAULT'],
     });
     expect(await b.get_data_dir()).toEqual({
-      path: 'D:\\XIN-LOCK-DATA',
+      path: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultPath: 'D:\\XIN-LOCK-DEFAULT',
+      defaultPath: 'D:\\xin-lock-lite-DEFAULT',
       customUnavailable: false,
       customPath: null,
       firstRun: false,
     });
     // pick_folder
-    expect(await b.pick_folder()).toBe('D:\\XIN-LOCK-NEW');
+    expect(await b.pick_folder()).toBe('D:\\xin-lock-lite-NEW');
     expect(b.state.pickFolderCalls).toBe(1);
     // change: same
-    expect(await b.change_data_dir('D:\\XIN-LOCK-DATA')).toEqual({ mode: 'same' });
+    expect(await b.change_data_dir('D:\\xin-lock-lite-DATA')).toEqual({ mode: 'same' });
     expect(b.state.isCustom).toBe(true);
     // change: new dir → migrated, state updated
-    expect(await b.change_data_dir('D:\\XIN-LOCK-NEW')).toEqual({ mode: 'migrated' });
+    expect(await b.change_data_dir('D:\\xin-lock-lite-NEW')).toEqual({ mode: 'migrated' });
     expect(await b.get_data_dir()).toEqual({
-      path: 'D:\\XIN-LOCK-NEW',
+      path: 'D:\\xin-lock-lite-NEW',
       isCustom: true,
-      defaultPath: 'D:\\XIN-LOCK-DEFAULT',
+      defaultPath: 'D:\\xin-lock-lite-DEFAULT',
       customUnavailable: false,
       customPath: null,
       firstRun: false,
@@ -85,17 +85,17 @@ describe('bridge runtime + window commands (W7a)', () => {
     // change: existing vault dir → adopted
     expect(await b.change_data_dir('D:\\OTHER-VAULT')).toEqual({ mode: 'adopted' });
     expect(b.state.changeDataDirCalls).toEqual([
-      'D:\\XIN-LOCK-DATA',
-      'D:\\XIN-LOCK-NEW',
+      'D:\\xin-lock-lite-DATA',
+      'D:\\xin-lock-lite-NEW',
       'D:\\OTHER-VAULT',
     ]);
     // reset → default, not custom
     expect(await b.reset_data_dir()).toEqual({ mode: 'migrated' });
     expect(b.state.resetDataDirCalls).toBe(1);
     expect(await b.get_data_dir()).toEqual({
-      path: 'D:\\XIN-LOCK-DEFAULT',
+      path: 'D:\\xin-lock-lite-DEFAULT',
       isCustom: false,
-      defaultPath: 'D:\\XIN-LOCK-DEFAULT',
+      defaultPath: 'D:\\xin-lock-lite-DEFAULT',
       customUnavailable: false,
       customPath: null,
       firstRun: false,
@@ -117,7 +117,7 @@ describe('bridge runtime + window commands (W7a)', () => {
   it('D-064 mock confirm_first_run_data_dir: default / custom / adopted / invalid / failure', async () => {
     const b = createMockBridge({
       firstRun: true,
-      defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\',
       existingVaultDirs: ['D:\\OTHER-VAULT\\'],
     });
     expect((await b.get_data_dir()).firstRun).toBe(true);
@@ -125,9 +125,9 @@ describe('bridge runtime + window commands (W7a)', () => {
     // 跳过 / 空路径 / 仅空白 → 默认
     expect(await b.confirm_first_run_data_dir(null)).toEqual({ mode: 'default' });
     expect(await b.get_data_dir()).toEqual({
-      path: 'D:\\DOCS\\xin-lock\\data\\',
+      path: 'D:\\DOCS\\xin-lock-lite\\data\\',
       isCustom: false,
-      defaultPath: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultPath: 'D:\\DOCS\\xin-lock-lite\\data\\',
       customUnavailable: false,
       customPath: null,
       firstRun: false,
@@ -135,23 +135,23 @@ describe('bridge runtime + window commands (W7a)', () => {
     // 别名路径（斜杠 / 尾分隔符 / 大小写）也视为默认
     const b2 = createMockBridge({
       firstRun: true,
-      defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\',
       existingVaultDirs: ['D:\\OTHER-VAULT\\'],
     });
-    expect(await b2.confirm_first_run_data_dir('  d:/docs/xin-lock/data  ')).toEqual({ mode: 'default' });
+    expect(await b2.confirm_first_run_data_dir('  d:/docs/xin-lock-lite/data  ')).toEqual({ mode: 'default' });
     expect(b2.state.isCustom).toBe(false);
     expect(b2.state.firstRun).toBe(false);
     // 自定义新目录
     const b3 = createMockBridge({
       firstRun: true,
-      defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\',
       existingVaultDirs: ['D:\\OTHER-VAULT\\'],
     });
-    expect(await b3.confirm_first_run_data_dir('D:\\XIN-LOCK-Data\\')).toEqual({ mode: 'custom' });
+    expect(await b3.confirm_first_run_data_dir('D:\\xin-lock-lite-data\\')).toEqual({ mode: 'custom' });
     expect((await b3.get_data_dir())).toEqual({
-      path: 'D:\\XIN-LOCK-Data',
+      path: 'D:\\xin-lock-lite-data',
       isCustom: true,
-      defaultPath: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultPath: 'D:\\DOCS\\xin-lock-lite\\data\\',
       customUnavailable: false,
       customPath: null,
       firstRun: false,
@@ -159,7 +159,7 @@ describe('bridge runtime + window commands (W7a)', () => {
     // 已有账册目录 → adopted，账册存在且可解锁
     const b4 = createMockBridge({
       firstRun: true,
-      defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\',
+      defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\',
       existingVaultDirs: ['D:\\OTHER-VAULT\\'],
       password: 'pw-123456',
     });
@@ -168,7 +168,7 @@ describe('bridge runtime + window commands (W7a)', () => {
     expect((await b4.vault_status()).exists).toBe(true);
     expect(b4.state.password).toBe('pw-123456');
     // 相对路径 / 无效路径 → INVALID_INPUT，状态不变
-    const b5 = createMockBridge({ firstRun: true, defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\' });
+    const b5 = createMockBridge({ firstRun: true, defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\' });
     await expectCode(b5.confirm_first_run_data_dir('relative\\dir'), 'INVALID_INPUT');
     expect(b5.state.firstRun).toBe(true);
     expect(b5.state.isCustom).toBe(false);
@@ -224,10 +224,10 @@ describe('bridge runtime + window commands (W7a)', () => {
       await real.restore_backup('vault-1.xinlock', { kind: 'recovery', value: KEY_B });
       await real.set_config(DEFAULT_CONFIG);
       await real.pick_folder();
-      await real.change_data_dir('D:\\XIN-LOCK-Data');
+      await real.change_data_dir('D:\\xin-lock-lite-data');
       await real.reset_data_dir();
       await real.confirm_first_run_data_dir(null);
-      await real.confirm_first_run_data_dir('D:\\XIN-LOCK-Data');
+      await real.confirm_first_run_data_dir('D:\\xin-lock-lite-data');
       expect(await real.window_toggle_maximize()).toBe(true);
       expect(await real.window_is_maximized()).toBe(false);
       expect(await real.window_set_always_on_top(true)).toBe(true);
@@ -249,11 +249,11 @@ describe('bridge runtime + window commands (W7a)', () => {
       });
       expect(byCmd('set_config')).toHaveProperty('config');
       expect(byCmd('pick_folder')).toEqual({});
-      expect(byCmd('change_data_dir')).toEqual({ path: 'D:\\XIN-LOCK-Data' });
+      expect(byCmd('change_data_dir')).toEqual({ path: 'D:\\xin-lock-lite-data' });
       expect(byCmd('reset_data_dir')).toEqual({});
       expect(calls.filter((c) => c.cmd === 'confirm_first_run_data_dir').map((c) => c.args)).toEqual([
         { path: null },
-        { path: 'D:\\XIN-LOCK-Data' },
+        { path: 'D:\\xin-lock-lite-data' },
       ]);
       expect(byCmd('window_minimize')).toBeUndefined();
       expect(byCmd('window_set_always_on_top')).toEqual({ enabled: true }); // first call

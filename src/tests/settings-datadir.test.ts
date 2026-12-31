@@ -61,7 +61,7 @@ beforeEach(() => {
 describe('D-063 data folder settings', () => {
   it('default state: default mode, change/open buttons, reset hidden, texts', async () => {
     await mountDrawer(seed());
-    expect(wrapper!.find('.data-dir').text()).toBe('mock://XIN-LOCK');
+    expect(wrapper!.find('.data-dir').text()).toBe('mock://xin-lock-lite');
     const text = wrapper!.find('#drawer').text();
     expect(text).toContain('默认目录');
     expect(text).not.toContain('自定义目录');
@@ -101,7 +101,7 @@ describe('D-063 data folder settings', () => {
   });
 
   it('change: new folder modal copy, focus, cancel, confirm, toast and state', async () => {
-    const b = await mountDrawer(seed({ pickFolderResult: 'D:\\XIN-LOCK-New\\' }));
+    const b = await mountDrawer(seed({ pickFolderResult: 'D:\\xin-lock-lite-New\\' }));
     await wrapper!.find('#btn-change-data').trigger('click');
     await flushPromises();
     await nextTick();
@@ -116,7 +116,7 @@ describe('D-063 data folder settings', () => {
     expect(text).toContain('原目录都会保留不动；切换后重启应用生效。');
     expect(text).not.toContain('正式版先打开系统文件夹选择框');
     expect(text).toContain('选中目录');
-    expect(dialog.find('.mdir code').text()).toBe('D:\\XIN-LOCK-New\\');
+    expect(dialog.find('.mdir code').text()).toBe('D:\\xin-lock-lite-New\\');
     expect(dialog.find('#change-data-dir-cancel').text()).toBe('取消');
     expect(dialog.find('#change-data-dir-confirm').text()).toBe('确认更改');
     expect(document.activeElement).toBe(dialog.find('#change-data-dir-confirm').element);
@@ -134,20 +134,20 @@ describe('D-063 data folder settings', () => {
     await wrapper!.find('#change-data-dir-confirm').trigger('click');
     await flushPromises();
     await nextTick();
-    expect(b.state.changeDataDirCalls).toEqual(['D:\\XIN-LOCK-New\\']);
+    expect(b.state.changeDataDirCalls).toEqual(['D:\\xin-lock-lite-New\\']);
     expect(wrapper!.find('#change-data-dir-dialog').exists()).toBe(false);
     expect(toastState.text).toBe('已切换数据目录（重启后生效）');
-    expect(b.state.dataDir).toBe('D:\\XIN-LOCK-New\\');
+    expect(b.state.dataDir).toBe('D:\\xin-lock-lite-New\\');
     await flushPromises();
     await nextTick();
-    expect(wrapper!.find('.data-dir').text()).toBe('D:\\XIN-LOCK-New\\');
+    expect(wrapper!.find('.data-dir').text()).toBe('D:\\xin-lock-lite-New\\');
     expect(wrapper!.find('#drawer').text()).toContain('自定义目录');
     expect(wrapper!.find('#btn-reset-data').exists()).toBe(true);
   });
 
   it('change: bridge rejection shows failure toast and reloads current dir', async () => {
     const b = await mountDrawer(
-      seed({ pickFolderResult: 'D:\\XIN-LOCK-New', failChangeDataDir: true }),
+      seed({ pickFolderResult: 'D:\\xin-lock-lite-New', failChangeDataDir: true }),
     );
     await wrapper!.find('#btn-change-data').trigger('click');
     await flushPromises();
@@ -155,22 +155,22 @@ describe('D-063 data folder settings', () => {
     await wrapper!.find('#change-data-dir-confirm').trigger('click');
     await flushPromises();
     await nextTick();
-    expect(b.state.changeDataDirCalls).toEqual(['D:\\XIN-LOCK-New']);
+    expect(b.state.changeDataDirCalls).toEqual(['D:\\xin-lock-lite-New']);
     expect(wrapper!.find('#change-data-dir-dialog').exists()).toBe(false);
     expect(toastState.text).toBe('更改数据目录失败');
-    expect(wrapper!.find('.data-dir').text()).toBe('mock://XIN-LOCK');
+    expect(wrapper!.find('.data-dir').text()).toBe('mock://xin-lock-lite');
     expect(wrapper!.find('#drawer').text()).toContain('默认目录');
   });
 
   it('restore default: modal copy, focus, cancel, confirm, toast and state', async () => {
     const b = await mountDrawer(
       seed({
-        dataDir: 'D:\\XIN-LOCK-DATA',
+        dataDir: 'D:\\xin-lock-lite-DATA',
         isCustom: true,
-        defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
+        defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
       }),
     );
-    expect(wrapper!.find('.data-dir').text()).toBe('D:\\XIN-LOCK-DATA');
+    expect(wrapper!.find('.data-dir').text()).toBe('D:\\xin-lock-lite-DATA');
     expect(wrapper!.find('#btn-reset-data').exists()).toBe(true);
 
     await wrapper!.find('#btn-reset-data').trigger('click');
@@ -182,7 +182,7 @@ describe('D-063 data folder settings', () => {
     const text = dialog.text();
     expect(text).toContain('恢复默认数据目录');
     expect(text).toContain(
-      '将把数据目录恢复为默认的「D:\\XIN-LOCK-DEFAULT」。若默认目录没有账册，会把当前账册、设置与备份复制过去；原目录保留不动。切换后重启应用生效。',
+      '将把数据目录恢复为默认的「D:\\xin-lock-lite-DEFAULT」。若默认目录没有账册，会把当前账册、设置与备份复制过去；原目录保留不动。切换后重启应用生效。',
     );
     expect(dialog.find('#reset-data-dir-cancel').text()).toBe('取消');
     expect(dialog.find('#reset-data-dir-confirm').text()).toBe('恢复默认目录');
@@ -192,7 +192,7 @@ describe('D-063 data folder settings', () => {
     await nextTick();
     expect(wrapper!.find('#reset-data-dir-dialog').exists()).toBe(false);
     expect(b.state.resetDataDirCalls).toBe(0);
-    expect(wrapper!.find('.data-dir').text()).toBe('D:\\XIN-LOCK-DATA');
+    expect(wrapper!.find('.data-dir').text()).toBe('D:\\xin-lock-lite-DATA');
 
     await wrapper!.find('#btn-reset-data').trigger('click');
     await flushPromises();
@@ -203,10 +203,10 @@ describe('D-063 data folder settings', () => {
     expect(b.state.resetDataDirCalls).toBe(1);
     expect(wrapper!.find('#reset-data-dir-dialog').exists()).toBe(false);
     expect(toastState.text).toBe('已恢复默认数据目录（重启后生效）');
-    expect(b.state.dataDir).toBe('D:\\XIN-LOCK-DEFAULT');
+    expect(b.state.dataDir).toBe('D:\\xin-lock-lite-DEFAULT');
     await flushPromises();
     await nextTick();
-    expect(wrapper!.find('.data-dir').text()).toBe('D:\\XIN-LOCK-DEFAULT');
+    expect(wrapper!.find('.data-dir').text()).toBe('D:\\xin-lock-lite-DEFAULT');
     expect(wrapper!.find('#drawer').text()).toContain('默认目录');
     expect(wrapper!.find('#btn-reset-data').exists()).toBe(false);
   });
@@ -214,9 +214,9 @@ describe('D-063 data folder settings', () => {
   it('restore default: bridge rejection shows failure toast and stays custom', async () => {
     const b = await mountDrawer(
       seed({
-        dataDir: 'D:\\XIN-LOCK-DATA',
+        dataDir: 'D:\\xin-lock-lite-DATA',
         isCustom: true,
-        defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
+        defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
         failResetDataDir: true,
       }),
     );
@@ -229,7 +229,7 @@ describe('D-063 data folder settings', () => {
     expect(b.state.resetDataDirCalls).toBe(1);
     expect(wrapper!.find('#reset-data-dir-dialog').exists()).toBe(false);
     expect(toastState.text).toBe('恢复默认数据目录失败');
-    expect(wrapper!.find('.data-dir').text()).toBe('D:\\XIN-LOCK-DATA');
+    expect(wrapper!.find('.data-dir').text()).toBe('D:\\xin-lock-lite-DATA');
     expect(wrapper!.find('#drawer').text()).toContain('自定义目录');
     expect(wrapper!.find('#btn-reset-data').exists()).toBe(true);
   });
@@ -256,10 +256,10 @@ describe('D-063 data folder settings', () => {
     setLang('en');
     const b = await mountDrawer(
       seed({
-        dataDir: 'D:\\XIN-LOCK-DATA',
+        dataDir: 'D:\\xin-lock-lite-DATA',
         isCustom: true,
-        defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
-        pickFolderResult: 'D:\\XIN-LOCK-New',
+        defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
+        pickFolderResult: 'D:\\xin-lock-lite-New',
       }),
     );
     const text = wrapper!.find('#drawer').text();
@@ -280,7 +280,7 @@ describe('D-063 data folder settings', () => {
     await flushPromises();
     await nextTick();
     expect(toastState.text).toBe('Data folder changed (takes effect after restart)');
-    expect(b.state.dataDir).toBe('D:\\XIN-LOCK-New');
+    expect(b.state.dataDir).toBe('D:\\xin-lock-lite-New');
 
     // reset modal in English
     await flushPromises();
@@ -291,7 +291,7 @@ describe('D-063 data folder settings', () => {
     const resetDialog = wrapper!.find('#reset-data-dir-dialog');
     expect(resetDialog.text()).toContain('Restore default data folder');
     expect(resetDialog.text()).toContain(
-      'Restore the data folder to the default “D:\\XIN-LOCK-DEFAULT”. If the default folder has no vault, the current vault, settings and backups are copied there; the original folder is kept untouched. The app restarts to apply.',
+      'Restore the data folder to the default “D:\\xin-lock-lite-DEFAULT”. If the default folder has no vault, the current vault, settings and backups are copied there; the original folder is kept untouched. The app restarts to apply.',
     );
     expect(resetDialog.find('#reset-data-dir-confirm').text()).toBe('Restore default folder');
   });
@@ -300,10 +300,10 @@ describe('D-063 data folder settings', () => {
     const closeSpy = vi.fn();
     const b = resetMockBridge(
       seed({
-        dataDir: 'D:\\XIN-LOCK-DATA',
+        dataDir: 'D:\\xin-lock-lite-DATA',
         isCustom: true,
-        defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
-        pickFolderResult: 'D:\\XIN-LOCK-New',
+        defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
+        pickFolderResult: 'D:\\xin-lock-lite-New',
       }),
     );
     appConfigStore.replaceConfig(cloneConfig(DEFAULT_CONFIG));

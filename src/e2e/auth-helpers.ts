@@ -20,10 +20,10 @@ export function sampleSeed(overrides: E2ESeed = {}): E2ESeed {
   };
 }
 
-/** Install `window.__XINLOCK_MOCK_SEED__` before page scripts (mock bridge reads it at module load). */
+/** Install `window.__XINLOCK_LITE_MOCK_SEED__` before page scripts (mock bridge reads it at module load). */
 export async function installMockSeed(page: Page, seed: E2ESeed): Promise<void> {
   await page.addInitScript((s) => {
-    (window as unknown as Record<string, unknown>).__XINLOCK_MOCK_SEED__ = s;
+    (window as unknown as Record<string, unknown>).__XINLOCK_LITE_MOCK_SEED__ = s;
   }, seed);
 }
 

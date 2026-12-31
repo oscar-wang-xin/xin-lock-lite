@@ -4460,8 +4460,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "xin-lock"
-version = "0.1.0"
+name = "xin-lock-lite"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "base64 0.22.1",

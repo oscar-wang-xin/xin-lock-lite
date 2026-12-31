@@ -55,13 +55,13 @@ export const appConfigStore = createConfigStore(initialFromEnv());
 
 declare global {
   interface Window {
-    __xinlock?: Record<string, unknown>;
+    __xinlock_lite?: Record<string, unknown>;
   }
 }
 
 if (typeof window !== 'undefined' && !isTauriRuntime()) {
-  window.__xinlock = {
-    ...(window.__xinlock ?? {}),
+  window.__xinlock_lite = {
+    ...(window.__xinlock_lite ?? {}),
     getConfig: () => appConfigStore.snapshot(),
     setConfig: (patch: Partial<AppConfig>) => {
       const next = appConfigStore.setConfig(patch);

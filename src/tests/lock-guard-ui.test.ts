@@ -303,11 +303,11 @@ describe('D-070 MockBridge same rules + persistence (TC-319..TC-325 / TC-328)', 
     expect((await mock.get_lock_state()).fails).toBe(1);
 
     // 损坏 / vault_id 不匹配 → 视为 0，不阻断解锁。
-    localStorage.setItem('xinlock_mock_lockguard_v1', 'not-json');
+    localStorage.setItem('xinlocklite_mock_lockguard_v1', 'not-json');
     expect((await mock.get_lock_state()).fails).toBe(0);
     await expect(mock.unlock_password(PW)).resolves.toBeTruthy();
     localStorage.setItem(
-      'xinlock_mock_lockguard_v1',
+      'xinlocklite_mock_lockguard_v1',
       JSON.stringify({
         vaultId: 'other-vault',
         fails: 10,
@@ -323,7 +323,7 @@ describe('D-070 MockBridge same rules + persistence (TC-319..TC-325 / TC-328)', 
 
 function readStoredGuard(): unknown {
   try {
-    const raw = localStorage.getItem('xinlock_mock_lockguard_v1');
+    const raw = localStorage.getItem('xinlocklite_mock_lockguard_v1');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

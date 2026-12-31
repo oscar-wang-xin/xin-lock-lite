@@ -1,13 +1,13 @@
 //! 存储层：数据目录解析 / 自定义指针 / 旧数据迁移、原子写、滚动备份（2 份）、列备份 / 读取备份、损坏判定 / tmp 残留。
 //!
-//! 目录布局（默认 `<文档>\xin-lock\data\`、自定义目录或 `XIN_LOCK_DATA_DIR`）：
+//! 目录布局（默认 `<文档>\xin-lock-lite\data\`、自定义目录或 `XIN_LOCK_LITE_DATA_DIR`）：
 //! - `vault.xinlock`        当前账册（XLK2 容器）
 //! - `vault.xinlock.tmp` 原子写临时文件
 //! - `backups/vault-YYYYMMDD-HHMMSS-mmm[-N].xinlock`  滚动备份，最多 2 份
 //! - `config.json`          明文设置
 //! - `data.lock`            单实例数据目录锁（见 lock.rs）
 //!
-//! 指针文件：`%APPDATA%\XIN-LOCK\data-dir.txt`（UTF-8 单行绝对路径，仅 `change_data_dir` / `reset_data_dir` 写入 / 删除）。
+//! 指针文件：`%APPDATA%\xin-lock-lite\data-dir.txt`（UTF-8 单行绝对路径，仅 `change_data_dir` / `reset_data_dir` 写入 / 删除）。
 
 use crate::error::AppError;
 use crate::vault::{self, Header, MAGIC, MAX_HEADER_LEN};
@@ -27,9 +27,13 @@ pub const BACKUPS_DIRNAME: &str = "backups";
 pub const CONFIG_FILENAME: &str = "config.json";
 pub const LOCK_FILENAME: &str = "data.lock";
 pub const MAX_BACKUPS: usize = 2;
-pub const ENV_DATA_DIR: &str = "XIN_LOCK_DATA_DIR";
+pub const ENV_DATA_DIR: &str = "XIN_LOCK_LITE_DATA_DIR";
 pub const POINTER_FILENAME: &str = "data-dir.txt";
-pub const APP_DIRNAME: &str = "XIN-LOCK";
+pub const APP_DIRNAME: &str = "xin-lock-lite";
+/// 旧版本使用的指针目录名（升级时读取一次并迁移指针）。
+pub const LEGACY_APP_DIRNAME: &str = "XIN-LOCK";
+/// 旧版本使用的默认数据目录名（升级时迁移到新默认目录）。
+pub const LEGACY_DATA_DIRNAME: &str = "xin-lock";
 
 pub fn io_err(e: impl Display) -> AppError {
     AppError::Io(e.to_string())
@@ -68,7 +72,7 @@ pub struct ResolvedDataDir {
     pub default_path: PathBuf,
     pub custom_unavailable: bool,
     pub custom_path: Option<String>,
- /// 全新环境（无 env / 无可用指针 / 默认无账册 / 无旧版数据）→ 首次选择数据目录。
+    /// 全新环境（无 env / 无可用指针 / 默认无账册 / 无旧版数据）→ 首次选择数据目录。
     pub first_run: bool,
 }
 
@@ -109,12 +113,12 @@ pub struct FirstRunDirPlan {
     pub pointer_target: Option<String>,
     /// 默认分支且当前指针不可用 → best-effort 清除坏指针。
     pub clear_bad_pointer: bool,
-/// 本次 prepare 新建的目录（按创建顺序，父目录在前）；确认失败时按逆序尽力清理。
+    /// 本次 prepare 新建的目录（按创建顺序，父目录在前）；确认失败时按逆序尽力清理。
     pub(crate) created_dirs: Vec<PathBuf>,
 }
 
 impl FirstRunDirPlan {
- /// 确认失败时清理本次新建的空目录（外部目录若已有内容不会被删除）。
+    /// 确认失败时清理本次新建的空目录（外部目录若已有内容不会被删除）。
     pub fn cleanup_created(&self) {
         for d in self.created_dirs.iter().rev() {
             let _ = fs::remove_dir(d);
@@ -122,9 +126,9 @@ impl FirstRunDirPlan {
     }
 }
 
-/// 默认数据目录的尾部：`<文档>\xin-lock\data\`。
+/// 默认数据目录的尾部：`<文档>\xin-lock-lite\data\`。
 pub fn default_data_dir_under(docs: &Path) -> PathBuf {
-    docs.join("xin-lock").join("data")
+    docs.join("xin-lock-lite").join("data")
 }
 
 /// 规范化后的默认数据目录：`default_data_dir_under(docs)`，去尾部分隔符。
@@ -134,8 +138,8 @@ fn normalize_default_under(docs: &Path) -> Option<PathBuf> {
 }
 
 /// 纯函数：由「文档」Known Folder（或回退 `%USERPROFILE%\Documents`）推导默认数据目录。
-/// - `known_folder` 有值 → 其实际路径（已去尾部分隔符）+ `xin-lock\data`；
-/// - 否则 `%USERPROFILE%\Documents\xin-lock\data`；
+/// - `known_folder` 有值 → 其实际路径（已去尾部分隔符）+ `xin-lock-lite\data`；
+/// - 否则 `%USERPROFILE%\Documents\xin-lock-lite\data`；
 /// - 都没有 → `None`。
 pub fn default_data_dir_with(
     known_folder: Option<&Path>,
@@ -188,8 +192,8 @@ fn documents_dir_known_folder() -> Option<PathBuf> {
     None
 }
 
-/// 默认数据目录：`<文档>/xin-lock/data/`（Windows 取 Known Folder，取不到回退
-/// `%USERPROFILE%\Documents\xin-lock\data`；macOS / Linux 取 `$HOME/Documents/xin-lock/data`）。
+/// 默认数据目录：`<文档>/xin-lock-lite/data/`（Windows 取 Known Folder，取不到回退
+/// `%USERPROFILE%\Documents\xin-lock-lite\data`；macOS / Linux 取 `$HOME/Documents/xin-lock-lite/data`）。
 pub fn default_data_dir() -> Option<PathBuf> {
     let kf = documents_dir_known_folder();
     #[cfg(windows)]
@@ -199,13 +203,31 @@ pub fn default_data_dir() -> Option<PathBuf> {
     default_data_dir_with(kf.as_deref(), home.as_deref())
 }
 
-/// 指针目录：`<appdata>/XIN-LOCK/`（Windows 为 `%APPDATA%`，macOS 为 `~/Library/Application Support`，Linux 为 `$XDG_CONFIG_HOME` 或 `~/.config`）。
+/// 指针目录：`<appdata>/xin-lock-lite/`（Windows 为 `%APPDATA%`，macOS 为 `~/Library/Application Support`，Linux 为 `$XDG_CONFIG_HOME` 或 `~/.config`）。
 pub fn pointer_dir_for(appdata: Option<&OsStr>) -> Option<PathBuf> {
     let ap = appdata?;
     if ap.is_empty() {
         return None;
     }
     Some(Path::new(ap).join(APP_DIRNAME))
+}
+
+/// 旧版指针目录：`<appdata>/XIN-LOCK/`。
+pub fn legacy_pointer_dir_for(appdata: Option<&OsStr>) -> Option<PathBuf> {
+    let ap = appdata?;
+    if ap.is_empty() {
+        return None;
+    }
+    Some(Path::new(ap).join(LEGACY_APP_DIRNAME))
+}
+
+/// 旧版默认数据目录：`<文档>/xin-lock/data/`（由新默认目录 `<文档>/xin-lock-lite/data/` 推导）。
+fn legacy_default_data_dir(default_dir: &Path) -> Option<PathBuf> {
+    let app_dir = default_dir.parent()?;
+    if app_dir.file_name()? != "xin-lock-lite" || default_dir.file_name()? != "data" {
+        return None;
+    }
+    Some(app_dir.parent()?.join(LEGACY_DATA_DIRNAME).join("data"))
 }
 
 /// 指针文件：`<pointer_dir>/data-dir.txt`。
@@ -295,7 +317,7 @@ pub fn read_pointer(pointer_dir: &Path) -> Result<Option<String>, AppError> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => {
             eprintln!(
-                "[xin-lock] 数据目录指针不可读（已忽略并回退默认目录）：{} - {e}",
+                "[xin-lock-lite] 数据目录指针不可读（已忽略并回退默认目录）：{} - {e}",
                 path.display()
             );
             return Ok(None);
@@ -308,7 +330,7 @@ pub fn read_pointer(pointer_dir: &Path) -> Result<Option<String>, AppError> {
         Ok(s) => s,
         Err(_) => {
             eprintln!(
-                "[xin-lock] 数据目录指针文件编码无效（已忽略并回退默认目录）：{}",
+                "[xin-lock-lite] 数据目录指针文件编码无效（已忽略并回退默认目录）：{}",
                 path.display()
             );
             return Ok(None);
@@ -505,13 +527,16 @@ impl CopyGuard {
             match orig {
                 Some(bytes) => {
                     if let Err(e) = fs::write(&p, bytes) {
-                        eprintln!("[xin-lock] 回滚恢复文件失败（{}）：{e}", p.display());
+                        eprintln!("[xin-lock-lite] 回滚恢复文件失败（{}）：{e}", p.display());
                     }
                 }
                 None => {
                     if let Err(e) = fs::remove_file(&p) {
                         if e.kind() != std::io::ErrorKind::NotFound {
-                            eprintln!("[xin-lock] 回滚删除新建文件失败（{}）：{e}", p.display());
+                            eprintln!(
+                                "[xin-lock-lite] 回滚删除新建文件失败（{}）：{e}",
+                                p.display()
+                            );
                         }
                     }
                 }
@@ -520,7 +545,10 @@ impl CopyGuard {
         for d in self.dirs.drain(..).rev() {
             if let Err(e) = fs::remove_dir(&d) {
                 if e.kind() != std::io::ErrorKind::NotFound {
-                    eprintln!("[xin-lock] 回滚删除新建目录失败（{}）：{e}", d.display());
+                    eprintln!(
+                        "[xin-lock-lite] 回滚删除新建目录失败（{}）：{e}",
+                        d.display()
+                    );
                 }
             }
         }
@@ -579,7 +607,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path, guard: &mut CopyGuard) -> Result<(
         if ft.is_dir() {
             copy_dir_recursive(&from, &to, guard)?;
         } else if ft.is_file() {
-// 目标已有同名备份文件 → 报错不覆盖（guard 回滚本次新建内容）。
+            // 目标已有同名备份文件 → 报错不覆盖（guard 回滚本次新建内容）。
             if to.exists() {
                 return Err(AppError::InvalidInput(
                     "目标目录已存在同名备份文件，不能覆盖".to_string(),
@@ -620,7 +648,7 @@ pub(crate) fn copy_data_to_tx(src_dir: &Path, dst_dir: &Path) -> Result<CopyTran
             "数据目录不能相同或互相嵌套".to_string(),
         ));
     }
-// 目标已有账册 / 配置文件 → 在创建任何目录前就报错（不覆盖、不留半成品）。
+    // 目标已有账册 / 配置文件 → 在创建任何目录前就报错（不覆盖、不留半成品）。
     if vault_path(dst_dir).exists() {
         return Err(AppError::InvalidInput(
             "目标目录已存在账册文件，不能覆盖".to_string(),
@@ -645,7 +673,7 @@ pub(crate) fn copy_data_to_tx(src_dir: &Path, dst_dir: &Path) -> Result<CopyTran
         };
         if let Some(meta_before) = &src_meta_before {
             let bytes = fs::read(&src_vault).map_err(io_err)?;
-// 用已读字节计算期望 sha256，不再二次读取源账册。
+            // 用已读字节计算期望 sha256，不再二次读取源账册。
             let expected = sha256_bytes(&bytes);
             let tmp = vault_tmp_path(dst_dir);
             if let Err(e) = write_tmp_file(&tmp, &bytes) {
@@ -662,7 +690,7 @@ pub(crate) fn copy_data_to_tx(src_dir: &Path, dst_dir: &Path) -> Result<CopyTran
                     "复制后账册校验失败（sha256 不一致）".to_string(),
                 ));
             }
- // 复制期间源账册若被外部修改 → 不替换目标并明确报错。
+            // 复制期间源账册若被外部修改 → 不替换目标并明确报错。
             let meta_now = fs::metadata(&src_vault).map_err(io_err)?;
             if meta_now.len() != meta_before.len()
                 || meta_now.modified().ok() != meta_before.modified().ok()
@@ -687,7 +715,7 @@ pub(crate) fn copy_data_to_tx(src_dir: &Path, dst_dir: &Path) -> Result<CopyTran
             }
             guard.copy_file(&src_config, &config_path(dst_dir))?;
         }
- // 同一账册迁移数据目录时一并复制 lock-guard.json（保持连续失败计数 / 冷却 / 停用态）。
+        // 同一账册迁移数据目录时一并复制 lock-guard.json（保持连续失败计数 / 冷却 / 停用态）。
         // Adopted 路径不经过 copy_data_to，目标目录保留自己的 guard；失败时 CopyGuard 回滚。
         let src_guard = crate::lock_guard::lock_guard_path(src_dir);
         if src_guard.is_file() {
@@ -697,7 +725,7 @@ pub(crate) fn copy_data_to_tx(src_dir: &Path, dst_dir: &Path) -> Result<CopyTran
         if src_backups.is_dir() {
             copy_dir_recursive(&src_backups, &backups_dir(dst_dir), &mut guard)?;
         }
-// 全部复制完成后再次确认源账册未变化（变化则整体回滚，不留下半迁移目标）。
+        // 全部复制完成后再次确认源账册未变化（变化则整体回滚，不留下半迁移目标）。
         if let Some(meta_before) = &src_meta_before {
             let meta_now = fs::metadata(&src_vault).map_err(io_err)?;
             if meta_now.len() != meta_before.len()
@@ -740,11 +768,11 @@ fn probe_writable_dir(dir: &Path) -> Result<(), AppError> {
 }
 
 /// 解析数据目录（纯函数，便于单测；不读全局状态）。规则
-/// 1. `XIN_LOCK_DATA_DIR` 非空 → 用它（不读指针 / 不迁移 / 不建目录）；
+/// 1. `XIN_LOCK_LITE_DATA_DIR` 非空 → 用它（不读指针 / 不迁移 / 不建目录）；
 /// 2. 指针文件存在且归一化非空 → 所指目录存在且是目录 → 用它（`is_custom=true`）；
 ///    否则 `custom_unavailable=true` + `custom_path`，回退默认目录（保留指针）；
 /// 3. 默认目录 `<程序目录>\data\`：不存在则创建 `data\` + `data\backups\`。
-///    若默认目录没有 `vault.xinlock` 且旧目录 `%APPDATA%\XIN-LOCK\vault.xinlock` 存在 →
+///    若默认目录没有 `vault.xinlock` 且旧目录 `%APPDATA%\xin-lock-lite\vault.xinlock` 存在 →
 ///    一次性复制迁移（vault + config + backups，校验 sha256）；成功用默认目录；
 ///    失败（或默认目录无法创建）→ 不写指针 / 标记，回退旧目录，下次启动重试。
 pub fn resolve_data_dir(
@@ -768,33 +796,60 @@ pub fn resolve_data_dir(
     let pointer_dir = pointer_dir_for(appdata);
     let mut custom_unavailable = false;
     let mut custom_path = None;
-    if let Some(pd) = &pointer_dir {
-        if let Some(norm) = read_pointer(pd)? {
-            let cand = PathBuf::from(&norm);
-            if cand.is_dir() {
-                return Ok(ResolvedDataDir {
-                    path: cand,
-                    is_custom: true,
-                    default_path: default,
-                    custom_unavailable: false,
-                    custom_path: None,
-                    first_run: false,
-                });
+    let pointer_dirs = [pointer_dir.clone(), legacy_pointer_dir_for(appdata)];
+    for (idx, pd) in pointer_dirs.iter().enumerate() {
+        let Some(pd) = pd else { continue };
+        let Some(norm) = read_pointer(pd)? else {
+            continue;
+        };
+        // 旧版指针路径：成功写入新指针后删除旧指针文件，避免重置目录后又被旧指针带回。
+        if idx > 0 {
+            if let Some(new_pd) = &pointer_dir {
+                if write_pointer_atomic(new_pd, &norm).is_ok() {
+                    let _ = fs::remove_file(pointer_file(pd));
+                }
             }
-            custom_unavailable = true;
-            custom_path = Some(norm);
         }
+        let cand = PathBuf::from(&norm);
+        if cand.is_dir() {
+            return Ok(ResolvedDataDir {
+                path: cand,
+                is_custom: true,
+                default_path: default,
+                custom_unavailable: false,
+                custom_path: None,
+                first_run: false,
+            });
+        }
+        custom_unavailable = true;
+        custom_path = Some(norm);
+        break;
     }
     let default_vault_file = vault_path(&default);
     let default_has_vault = default_vault_file.is_file();
-// 默认目录账册损坏（header 无效）不算「已有有效账册」；若旧目录有有效账册则回退旧目录
+    // 默认目录账册损坏（header 无效）不算「已有有效账册」；若旧目录有有效账册则回退旧目录
     // （copy_data_to 会因默认目录已有无效 vault.xinlock 而拒绝覆盖 → 用旧目录账册）。
     let default_vault_valid = default_has_vault && vault_header_valid(&default_vault_file);
-    let legacy_vault_valid = pointer_dir
-        .as_ref()
-        .is_some_and(|d| vault_header_valid(&vault_path(d)));
-    if !default_vault_valid && legacy_vault_valid {
-        let legacy = pointer_dir.expect("legacy_vault_valid implies pointer_dir");
+    let mut legacy_candidates = Vec::new();
+    if let Some(old_default) = legacy_default_data_dir(&default) {
+        if old_default != default {
+            legacy_candidates.push(old_default);
+        }
+    }
+    if let Some(old_pointer_dir) = legacy_pointer_dir_for(appdata) {
+        legacy_candidates.push(old_pointer_dir);
+    }
+    if let Some(pd) = pointer_dir {
+        legacy_candidates.push(pd);
+    }
+    let legacy_vault = if !default_vault_valid {
+        legacy_candidates
+            .into_iter()
+            .find(|d| vault_header_valid(&vault_path(d)))
+    } else {
+        None
+    };
+    if let Some(legacy) = legacy_vault {
         let prepared = ensure_data_dir(&default);
         if prepared.is_ok() && copy_data_to(&legacy, &default).is_ok() {
             return Ok(ResolvedDataDir {
@@ -826,7 +881,7 @@ pub fn resolve_data_dir(
             first_run: false,
         });
     }
- // 全新环境 → 首次选择数据目录；此时不创建默认目录、不写任何文件。
+    // 全新环境 → 首次选择数据目录；此时不创建默认目录、不写任何文件。
     Ok(ResolvedDataDir {
         path: default.clone(),
         is_custom: false,
@@ -837,7 +892,7 @@ pub fn resolve_data_dir(
     })
 }
 
-/// 生产环境解析：默认目录 = 系统文档目录；读取 `XIN_LOCK_DATA_DIR` 与平台配置目录。
+/// 生产环境解析：默认目录 = 系统文档目录；读取 `XIN_LOCK_LITE_DATA_DIR` 与平台配置目录。
 pub fn resolve_data_dir_current() -> Result<ResolvedDataDir, AppError> {
     let default_dir =
         default_data_dir().ok_or_else(|| AppError::Io("无法确定默认数据目录".to_string()))?;
@@ -845,14 +900,12 @@ pub fn resolve_data_dir_current() -> Result<ResolvedDataDir, AppError> {
     #[cfg(windows)]
     let appdata = std::env::var_os("APPDATA");
     #[cfg(target_os = "macos")]
-    let appdata = std::env::var_os("HOME")
-        .filter(|v| !v.is_empty())
-        .map(|h| {
-            PathBuf::from(h)
-                .join("Library")
-                .join("Application Support")
-                .into_os_string()
-        });
+    let appdata = std::env::var_os("HOME").filter(|v| !v.is_empty()).map(|h| {
+        PathBuf::from(h)
+            .join("Library")
+            .join("Application Support")
+            .into_os_string()
+    });
     #[cfg(all(unix, not(target_os = "macos")))]
     let appdata = std::env::var_os("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
@@ -894,7 +947,7 @@ pub fn prepare_first_run_dir(
     if target.exists() && !target.is_dir() {
         return Err(AppError::InvalidInput("目标不是目录".to_string()));
     }
- // 内部目录校验提前到 create_dir_all 之前（被拒时不残留空子目录）；
+    // 内部目录校验提前到 create_dir_all 之前（被拒时不残留空子目录）；
     // 先做词法/祖先规范化预检，绝不触碰磁盘，建目录后再用 canonical 复核一次防符号链接绕过。
     let default_canon = canonical_or_abs(&default);
     let target_pre_canon = canonical_or_abs(&target);
@@ -903,13 +956,13 @@ pub fn prepare_first_run_dir(
             "不能选择默认目录内部的目录".to_string(),
         ));
     }
-// 不能选择包含默认目录的上级目录（target != default 已在上方 same_dir 分支处理）。
+    // 不能选择包含默认目录的上级目录（target != default 已在上方 same_dir 分支处理）。
     if path_is_within(&default_canon, &target_pre_canon) {
         return Err(AppError::InvalidInput(
             "不能选择包含当前数据目录的上级目录".to_string(),
         ));
     }
-// 记录本次新建目录，任何失败都清理空目录，不残留 target/backups。
+    // 记录本次新建目录，任何失败都清理空目录，不残留 target/backups。
     let mut created_dirs: Vec<PathBuf> = Vec::new();
     let result = (|| -> Result<FirstRunDirPlan, AppError> {
         create_dir_all_tracked(&target, &mut created_dirs)?;
@@ -925,7 +978,7 @@ pub fn prepare_first_run_dir(
             ));
         }
         probe_writable_dir(&target)?;
-// 目标已有 `vault.xinlock` 时必须 header 有效才可 Adopted；无效 → 报错不接管。
+        // 目标已有 `vault.xinlock` 时必须 header 有效才可 Adopted；无效 → 报错不接管。
         let target_vault = vault_path(&target);
         let adopted = if target_vault.is_file() {
             if !vault_header_valid(&target_vault) {
@@ -1028,7 +1081,7 @@ pub fn change_data_dir_inner(
     if same_dir(&target, &current.path) {
         return Ok(DirSwitchOutcome::Same);
     }
-// 先做词法 + 规范化路径检查，再决定是否创建目录，避免被拒绝后留下空目录。
+    // 先做词法 + 规范化路径检查，再决定是否创建目录，避免被拒绝后留下空目录。
     let target_canon = canonical_or_abs(&target);
     let current_canon = canonical_or_abs(&current.path);
     let default_canon = canonical_or_abs(&current.default_path);
@@ -1050,7 +1103,7 @@ pub fn change_data_dir_inner(
         ));
     }
     if vault_path(&target).is_file() {
-// 目标已有账册时必须 header 有效才能接管。
+        // 目标已有账册时必须 header 有效才能接管。
         if !vault_header_valid(&vault_path(&target)) {
             return Err(AppError::InvalidInput(
                 "目标目录中的账册文件已损坏或格式不受支持，无法接管".to_string(),
@@ -1060,7 +1113,7 @@ pub fn change_data_dir_inner(
         write_pointer_atomic(pointer_dir, &target_norm)?;
         return Ok(DirSwitchOutcome::Adopted);
     }
-// 源目录必须有可迁移的账册；缺失时在产生任何目标/指针副作用前失败。
+    // 源目录必须有可迁移的账册；缺失时在产生任何目标/指针副作用前失败。
     if !vault_path(&current.path).is_file() {
         return Err(AppError::Io("源数据目录中没有可迁移的账册文件".to_string()));
     }
@@ -1108,11 +1161,11 @@ pub fn reset_data_dir_inner(
         remove_pointer(pointer_dir)?;
         return Ok(DirSwitchOutcome::Adopted);
     }
-// 默认目录没有账册时，当前源目录必须有账册才迁移；否则显式报错且保留指针。
+    // 默认目录没有账册时，当前源目录必须有账册才迁移；否则显式报错且保留指针。
     if !vault_path(&current.path).is_file() {
         return Err(AppError::Io("源数据目录中没有可迁移的账册文件".to_string()));
     }
-// 与 change_data_dir_inner 同构：先做可回滚复制事务，再删指针；删指针失败回滚复制并清理本次新建目录，
+    // 与 change_data_dir_inner 同构：先做可回滚复制事务，再删指针；删指针失败回滚复制并清理本次新建目录，
     // 避免默认目录留下旧拷贝、随后重启被 Adopted 误切而丢失自定义目录中的新编辑。
     let mut created_dirs = Vec::new();
     let mut tx = match (|| -> Result<CopyTransaction, AppError> {
@@ -1219,7 +1272,7 @@ fn replace_file_windows(replaced: &Path, replacement: &Path) -> std::io::Result<
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
- // SAFETY: 两个路径均为以 NUL 结尾的 UTF-16 缓冲，其余保留参数为 null。
+    // SAFETY: 两个路径均为以 NUL 结尾的 UTF-16 缓冲，其余保留参数为 null。
     let ok = unsafe {
         ReplaceFileW(
             replaced_w.as_ptr(),
@@ -1292,7 +1345,7 @@ where
             Ok(())
         }
         Err(e) => {
-// 兜底替换失败时把旧文件移回原位；回滚也失败则保留可恢复的 .old-* 并明确报错 / 记录日志。
+            // 兜底替换失败时把旧文件移回原位；回滚也失败则保留可恢复的 .old-* 并明确报错 / 记录日志。
             match rename(&old, dest) {
                 Ok(()) => Err(AppError::Io(format!(
                     "无法替换目标文件：{e}（先前的重命名错误：{first_err}）"
@@ -1688,7 +1741,7 @@ pub fn save_vault_bytes_with_prev(
                 eprintln!("save_vault: 清理临时文件 {} 失败：{ce}", tmp.display());
             }
         }
-// 若兜底路径已移除旧主文件，用 tmp+sync+sha256 校验从刚生成的备份原子恢复（不静默）。
+        // 若兜底路径已移除旧主文件，用 tmp+sync+sha256 校验从刚生成的备份原子恢复（不静默）。
         if !main.exists() {
             if let Some(bp) = &backup_path {
                 if let Err(re) = restore_main_from_backup(data_dir, bp) {
@@ -1708,7 +1761,7 @@ pub fn save_vault_bytes_with_prev(
         }
         return Err(e);
     }
-// 保护本次刚生成的备份（时钟回拨时新备份时间戳可能最旧，不能把它淘汰掉）。
+    // 保护本次刚生成的备份（时钟回拨时新备份时间戳可能最旧，不能把它淘汰掉）。
     if let Err(e) = prune_backups(data_dir, backup_path.as_deref()) {
         eprintln!("save_vault: 淘汰旧备份失败：{e}");
     }
@@ -1770,7 +1823,7 @@ pub fn write_main_atomic(
                 );
             }
         }
-// 替换兜底失败且主文件已丢失时，从 protect 留底备份原子恢复（tmp+sync+sha256 校验），不静默。
+        // 替换兜底失败且主文件已丢失时，从 protect 留底备份原子恢复（tmp+sync+sha256 校验），不静默。
         if !main.exists() {
             match protect {
                 Some(bp) if bp.is_file() => {
@@ -1808,7 +1861,7 @@ pub fn write_main_atomic(
 pub struct VaultStatus {
     /// 主文件 `vault.xinlock` 是否存在。
     pub exists: bool,
- /// `vault.xinlock.tmp` 是否残留。
+    /// `vault.xinlock.tmp` 是否残留。
     pub tmp_residual: bool,
     /// 主文件存在时：容器 + header 是否损坏（`None` = 主文件不存在）。
     /// 注意：payload 是否被篡改只能在解锁时得知（`CORRUPT_PAYLOAD`）。
@@ -1902,8 +1955,8 @@ mod tests {
         assert_eq!(normalize_data_dir_str("/").as_deref(), Some("/"));
         // verbatim 前缀
         assert_eq!(
-            normalize_data_dir_str("\\\\?\\D:\\XIN-LOCK\\").as_deref(),
-            Some("D:\\XIN-LOCK")
+            normalize_data_dir_str("\\\\?\\D:\\xin-lock-lite\\").as_deref(),
+            Some("D:\\xin-lock-lite")
         );
         assert_eq!(
             normalize_data_dir_str("\\\\?\\UNC\\server\\share\\").as_deref(),
@@ -1950,7 +2003,7 @@ mod tests {
         assert_eq!(
             default_data_dir_under(Path::new(r"C:\Users\X\Documents")),
             PathBuf::from(r"C:\Users\X\Documents")
-                .join("xin-lock")
+                .join("xin-lock-lite")
                 .join("data")
         );
         // KnownFolder 优先（含 OneDrive 重定向），去尾部分隔符
@@ -1962,28 +2015,34 @@ mod tests {
         assert_eq!(
             kf,
             PathBuf::from(r"C:\Users\X\OneDrive\Documents")
-                .join("xin-lock")
+                .join("xin-lock-lite")
                 .join("data")
         );
         assert!(!kf.to_string_lossy().ends_with('\\'));
         // KnownFolder 带正斜杠尾
         let kf = default_data_dir_with(Some(Path::new("D:/Docs/")), None).unwrap();
-        assert_eq!(kf, PathBuf::from("D:/Docs").join("xin-lock").join("data"));
-        // KnownFolder 缺失 → %USERPROFILE%\Documents\xin-lock\data
+        assert_eq!(
+            kf,
+            PathBuf::from("D:/Docs").join("xin-lock-lite").join("data")
+        );
+        // KnownFolder 缺失 → %USERPROFILE%\Documents\xin-lock-lite\data
         let fb = default_data_dir_with(None, Some(OsStr::new(r"C:\Users\X"))).unwrap();
         assert_eq!(
             fb,
             PathBuf::from(r"C:\Users\X\Documents")
-                .join("xin-lock")
+                .join("xin-lock-lite")
                 .join("data")
         );
         // 都没有 → None；空 USERPROFILE → None
         assert_eq!(default_data_dir_with(None, None), None);
         assert_eq!(default_data_dir_with(None, Some(OsStr::new(""))), None);
-        // 本机生产默认目录：以 xin-lock\data 结尾（仅当能确定时）
+        // 本机生产默认目录：以 xin-lock-lite\data 结尾（仅当能确定时）
         if let Some(d) = default_data_dir() {
             let s = d.to_string_lossy().to_lowercase();
-            assert!(s.ends_with("xin-lock\\data"), "unexpected default dir: {s}");
+            assert!(
+                s.ends_with("xin-lock-lite\\data"),
+                "unexpected default dir: {s}"
+            );
         }
     }
 
@@ -2148,6 +2207,50 @@ mod tests {
     }
 
     #[test]
+    fn resolve_data_dir_migrates_previous_default() {
+        let tmp = tempfile::tempdir().unwrap();
+        let docs = tmp.path().join("Documents");
+        let default = docs_default(tmp.path());
+        let appdata = tmp.path().join("roaming");
+        let old_default = docs.join(LEGACY_DATA_DIRNAME).join("data");
+        fs::create_dir_all(&old_default).unwrap();
+        fs::write(vault_path(&old_default), sample_vault()).unwrap();
+
+        let r = resolve_data_dir(&default, None, Some(appdata.as_os_str())).unwrap();
+        assert_eq!(r.path, default);
+        assert!(!r.first_run);
+        assert!(!r.is_custom);
+        assert!(vault_path(&default).is_file());
+        assert_eq!(
+            fs::read(vault_path(&default)).unwrap(),
+            fs::read(vault_path(&old_default)).unwrap()
+        );
+        assert!(vault_path(&old_default).is_file());
+    }
+
+    #[test]
+    fn resolve_data_dir_migrates_previous_pointer_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let default = docs_default(tmp.path());
+        let appdata = tmp.path().join("roaming");
+        let custom = tmp.path().join("custom-data");
+        fs::create_dir_all(&custom).unwrap();
+        let old_pd = legacy_pointer_dir_for(Some(appdata.as_os_str())).unwrap();
+        let new_pd = pointer_dir_for(Some(appdata.as_os_str())).unwrap();
+        write_pointer_atomic(&old_pd, &custom.to_string_lossy()).unwrap();
+
+        let r = resolve_data_dir(&default, None, Some(appdata.as_os_str())).unwrap();
+        assert_eq!(r.path, custom);
+        assert!(r.is_custom);
+        assert!(!r.first_run);
+        assert_eq!(
+            read_pointer(&new_pd).unwrap(),
+            Some(normalize_data_dir_str(&custom.to_string_lossy()).unwrap())
+        );
+        assert!(!pointer_file(&old_pd).exists());
+    }
+
+    #[test]
     fn resolve_data_dir_does_not_migrate_when_custom_or_env() {
         let tmp = tempfile::tempdir().unwrap();
         let default = docs_default(tmp.path());
@@ -2191,7 +2294,7 @@ mod tests {
         fs::create_dir_all(&legacy).unwrap();
         fs::write(vault_path(&legacy), &vault_bytes).unwrap();
         fs::write(config_path(&legacy), b"{}").unwrap();
-        // 阻塞：tmp\Documents\xin-lock 是普通文件 → 默认数据目录无法创建
+        // 阻塞：tmp\Documents\xin-lock-lite 是普通文件 → 默认数据目录无法创建
         fs::create_dir_all(default.parent().unwrap().parent().unwrap()).unwrap();
         fs::write(default.parent().unwrap(), b"blocker").unwrap();
 
@@ -2237,7 +2340,7 @@ mod tests {
     fn prepare_first_run_default_cases_and_pointer_cleanup() {
         let tmp = tempfile::tempdir().unwrap();
         let default = docs_default(tmp.path());
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let cur = first_run_resolved(&default);
 
         // None → 默认：建 data\ 与 backups\、不写指针、mode default
@@ -2292,7 +2395,7 @@ mod tests {
     fn prepare_first_run_custom_and_adopted() {
         let tmp = tempfile::tempdir().unwrap();
         let default = docs_default(tmp.path());
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let cur = first_run_resolved(&default);
 
         // Custom：新目录创建 + probe + backups；指针内容为规范化目标路径（去尾分隔符、无换行）
@@ -2337,7 +2440,7 @@ mod tests {
         assert_eq!(fs::read(vault_path(&adopted)).unwrap(), adopted_vault);
         assert_eq!(fs::read(config_path(&adopted)).unwrap(), b"{\"mine\":true}");
         assert!(!backups_dir(&adopted).exists());
-        let ptr2 = tmp.path().join("roaming2").join("XIN-LOCK");
+        let ptr2 = tmp.path().join("roaming2").join("xin-lock-lite");
         apply_first_run_pointer(&cur, &plan3, &ptr2).unwrap();
         assert_eq!(
             fs::read_to_string(pointer_file(&ptr2)).unwrap(),
@@ -2345,7 +2448,7 @@ mod tests {
         );
     }
 
- /// 默认目录内部（含多级不存在）被拒时不得在磁盘上创建任何空目录；正常自定义路径仍成功。
+    /// 默认目录内部（含多级不存在）被拒时不得在磁盘上创建任何空目录；正常自定义路径仍成功。
     #[test]
     fn prepare_first_run_rejects_internal_path_without_leaving_dirs() {
         let tmp = tempfile::tempdir().unwrap();
@@ -2384,14 +2487,14 @@ mod tests {
     fn prepare_first_run_rejects_invalid_inputs_without_pointer() {
         let tmp = tempfile::tempdir().unwrap();
         let default = docs_default(tmp.path());
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let cur = first_run_resolved(&default);
 
         // 相对路径（含 .\、~/）→ 请输入完整的目录路径
         for raw in [
             "foo\\bar",
             ".\\data",
-            "~/Documents/xin-lock/data",
+            "~/Documents/xin-lock-lite/data",
             "relative/path",
         ] {
             let e = prepare_first_run_dir(&cur, Some(raw)).unwrap_err();
@@ -2416,7 +2519,7 @@ mod tests {
             "{e:?}"
         );
 
- // 目标在默认目录内部 → 不能选择默认目录内部的目录
+        // 目标在默认目录内部 → 不能选择默认目录内部的目录
         ensure_data_dir(&default).unwrap();
         let inside = default.join("inside");
         let e = prepare_first_run_dir(&cur, Some(&inside.to_string_lossy())).unwrap_err();
@@ -2468,7 +2571,7 @@ mod tests {
     #[test]
     fn pointer_write_read_remove() {
         let tmp = tempfile::tempdir().unwrap();
-        let pdir = tmp.path().join("roaming").join("XIN-LOCK");
+        let pdir = tmp.path().join("roaming").join("xin-lock-lite");
         assert_eq!(read_pointer(&pdir).unwrap(), None);
         let dir = tmp.path().join("my data");
         let raw = dir.to_string_lossy().to_string();
@@ -2612,7 +2715,7 @@ mod tests {
         assert!(matches!(err, AppError::Io(_)));
         assert!(!pointer_file(&ptr).exists());
 
- // 目标在当前数据目录内部 → 拒绝
+        // 目标在当前数据目录内部 → 拒绝
         let inner = cur.join("child");
         let err = change_data_dir_inner(&resolved, &inner.to_string_lossy(), &ptr).unwrap_err();
         assert!(matches!(err, AppError::InvalidInput(_)));
@@ -2840,7 +2943,7 @@ mod tests {
         let resolved = custom_resolved(&custom, &def);
         let err = reset_data_dir_inner(&resolved, &ptr).unwrap_err();
         assert!(matches!(err, AppError::Io(_)));
-// 删指针失败必须回滚复制并清理本次新建的默认目录/备份目录，指针条目仍保留。
+        // 删指针失败必须回滚复制并清理本次新建的默认目录/备份目录，指针条目仍保留。
         assert!(
             !vault_path(&def).is_file(),
             "指针删除失败后不得遗留默认目录账册拷贝"
@@ -2971,7 +3074,7 @@ mod tests {
 
     #[test]
     fn legacy_ten_backups_are_pruned_to_two_on_next_save() {
- // 已有 10 份备份的旧目录启动不裁剪；下次保存生成新备份后裁到 2 份
+        // 已有 10 份备份的旧目录启动不裁剪；下次保存生成新备份后裁到 2 份
         // （新增 1 份 + 保留最新 1 份旧备份，最旧 9 份删除）。
         let tmp = tempfile::tempdir().unwrap();
         let data = tmp.path();
@@ -3067,7 +3170,7 @@ mod tests {
             "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         );
         save_vault_bytes(data, &v1).unwrap();
- // 在 vault.xinlock.tmp 处放一个目录，模拟临时文件无法写入
+        // 在 vault.xinlock.tmp 处放一个目录，模拟临时文件无法写入
         fs::create_dir(vault_tmp_path(data)).unwrap();
         let err = save_vault_bytes(data, &v2).unwrap_err();
         assert!(matches!(err, AppError::Io(_)));
@@ -3221,21 +3324,21 @@ mod tests {
         assert_eq!(read_backup(data, &valid_name).unwrap(), b"abc");
     }
 
-// ---- 指针容错 ----
+    // ---- 指针容错 ----
 
     #[test]
     fn read_pointer_tolerates_corrupt_content_rv1() {
         let tmp = tempfile::tempdir().unwrap();
         let pdir = tmp.path().join("ptr");
         fs::create_dir_all(&pdir).unwrap();
- // UTF-16LE BOM + "D:\data"
+        // UTF-16LE BOM + "D:\data"
         let mut utf16 = vec![0xFFu8, 0xFE];
         for u in "D:\\data".encode_utf16() {
             utf16.extend_from_slice(&u.to_le_bytes());
         }
         fs::write(pointer_file(&pdir), &utf16).unwrap();
         assert_eq!(read_pointer(&pdir).unwrap(), None);
- // 非法 UTF-8 字节
+        // 非法 UTF-8 字节
         fs::write(pointer_file(&pdir), [0xFFu8, 0x80, 0xFE, 0x00]).unwrap();
         assert_eq!(read_pointer(&pdir).unwrap(), None);
         // 同名目录（读取报错）
@@ -3270,7 +3373,7 @@ mod tests {
             assert!(!r.first_run);
             assert!(!r.custom_unavailable);
         };
- // UTF-16LE BOM 指针 → 不返回 Err，回退默认目录
+        // UTF-16LE BOM 指针 → 不返回 Err，回退默认目录
         let mut utf16 = vec![0xFFu8, 0xFE];
         for u in "D:\\somewhere".encode_utf16() {
             utf16.extend_from_slice(&u.to_le_bytes());
@@ -3297,7 +3400,7 @@ mod tests {
         assert!(!r.first_run);
     }
 
-// ---- replace_file 安全兜底 ----
+    // ---- replace_file 安全兜底 ----
 
     #[test]
     fn replace_file_success_leaves_no_old_residue_rv5() {
@@ -3389,7 +3492,7 @@ mod tests {
         assert!(leftovers2.is_empty(), "失败后不得残留 .old-*");
     }
 
-// ---- copy_data_to: atomic copy + conflict rejection ----
+    // ---- copy_data_to: atomic copy + conflict rejection ----
 
     #[test]
     fn copy_data_to_atomic_and_rejects_conflicts_rv6_rv11() {
@@ -3407,7 +3510,7 @@ mod tests {
         )
         .unwrap();
 
- // 成功：主文件原子写（无 .tmp 残留），遗留备份 tmp 跳过
+        // 成功：主文件原子写（无 .tmp 残留），遗留备份 tmp 跳过
         let dst = tmp.path().join("dst");
         copy_data_to(&src, &dst).unwrap();
         assert!(!vault_tmp_path(&dst).exists());
@@ -3538,7 +3641,7 @@ mod tests {
         assert_eq!(fs::read(vault_path(&legacy)).unwrap(), legacy_bytes);
     }
 
- // ---- prune: protect the latest backup and clean leftover tmp files ----
+    // ---- prune: protect the latest backup and clean leftover tmp files ----
 
     #[test]
     fn prune_protects_fresh_backup_when_clock_rolled_back_rv7() {
@@ -3624,7 +3727,7 @@ mod tests {
         let cur = base.join("cur");
         fs::create_dir_all(&cur).unwrap();
         fs::write(vault_path(&cur), sample_vault()).unwrap();
-        let default = tmp.path().join("docs").join("XIN-LOCK");
+        let default = tmp.path().join("docs").join("xin-lock-lite");
         let resolved = custom_resolved(&cur, &default);
         let ptr = tmp.path().join("ptr");
 
@@ -3638,7 +3741,7 @@ mod tests {
 
         // 目标包含默认目录（目标尚不存在）→ 拒绝且不创建空目录 / 不写指针。
         let doc_parent = tmp.path().join("docs-parent");
-        let resolved2 = custom_resolved(&cur, &doc_parent.join("XIN-LOCK"));
+        let resolved2 = custom_resolved(&cur, &doc_parent.join("xin-lock-lite"));
         let e = change_data_dir_inner(&resolved2, &doc_parent.to_string_lossy(), &ptr).unwrap_err();
         assert!(
             matches!(&e, AppError::InvalidInput(m) if m.contains("上级目录")),
@@ -3647,7 +3750,7 @@ mod tests {
         assert!(!doc_parent.exists(), "被拒绝的目标不得被创建");
         assert!(!pointer_file(&ptr).exists());
 
- // 目标位于当前目录内部且尚不存在 → 词法预检拒绝，不创建子目录。
+        // 目标位于当前目录内部且尚不存在 → 词法预检拒绝，不创建子目录。
         let inner = cur.join("inner-child");
         let e = change_data_dir_inner(&resolved, &inner.to_string_lossy(), &ptr).unwrap_err();
         assert!(

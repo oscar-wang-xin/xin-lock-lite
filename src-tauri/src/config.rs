@@ -119,7 +119,7 @@ impl Default for Config {
 }
 
 impl Config {
- /// 与`normalizeDb` 一致的宽松归一化：非法值回退默认。
+    /// 与`normalizeDb` 一致的宽松归一化：非法值回退默认。
     pub fn normalize(&mut self) {
         // 只保留浅色（宣纸 + 浅色窗口）与深色（夜墨 + 深色窗口）两套默认模板；
         // 旧版 12 色调或 theme/tone 不一致的配置在这里归一化为对应模板。
@@ -298,7 +298,7 @@ pub fn update_window_config(
     // 磁盘 config.json 损坏时以默认设置为底合并窗口字段并写回；stderr 记一行。
     if loaded.recovered {
         eprintln!(
-            "[xin-lock] 配置文件已损坏，已恢复默认设置（窗口状态将按默认配置写回）：{}",
+            "[xin-lock-lite] 配置文件已损坏，已恢复默认设置（窗口状态将按默认配置写回）：{}",
             storage::config_path(data_dir).display()
         );
     }
@@ -739,7 +739,11 @@ mod tests {
                 };
                 let cfg = Config {
                     theme: last_theme.clone(),
-                    tone: if last_theme == "ye" { "dark".into() } else { "light".into() },
+                    tone: if last_theme == "ye" {
+                        "dark".into()
+                    } else {
+                        "light".into()
+                    },
                     ..Config::default()
                 };
                 save_config_preserving_window(dir_a.as_path(), &cfg).unwrap();
@@ -817,7 +821,7 @@ mod tests {
         assert_eq!(disk.window, last_window);
     }
 
- // ---- corrupt config: update_window_config falls back to defaults and rewrites it ----
+    // ---- corrupt config: update_window_config falls back to defaults and rewrites it ----
 
     #[test]
     fn update_window_config_recovers_corrupt_file_rv12e() {

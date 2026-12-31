@@ -27,13 +27,13 @@ interface MockHooks {
 async function mockState(page: Page) {
   return page.evaluate(
     () =>
-      (window as unknown as { __xinlock: { mock: MockHooks } }).__xinlock.mock.state(),
+      (window as unknown as { __xinlock_lite: { mock: MockHooks } }).__xinlock_lite.mock.state(),
   );
 }
 
 async function mockGuard(page: Page) {
   return page.evaluate(
-    () => (window as unknown as { __xinlock: { mock: MockHooks } }).__xinlock.mock.getLockGuard(),
+    () => (window as unknown as { __xinlock_lite: { mock: MockHooks } }).__xinlock_lite.mock.getLockGuard(),
   );
 }
 

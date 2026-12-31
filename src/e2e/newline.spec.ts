@@ -26,13 +26,13 @@ test.beforeAll(() => {
   fs.mkdirSync(SHOTS_DIR, { recursive: true });
 });
 
-type X = { __xinlock: any };
+type X = { __xinlock_lite: any };
 
-async function hook<T>(page: Page, fn: (x: X['__xinlock']) => T): Promise<T> {
+async function hook<T>(page: Page, fn: (x: X['__xinlock_lite']) => T): Promise<T> {
   return page.evaluate((src) => {
     // eslint-disable-next-line no-new-func
-    const f = new Function('x', `return (${src})(x)`) as (x: X['__xinlock']) => unknown;
-    return f((window as unknown as X).__xinlock);
+    const f = new Function('x', `return (${src})(x)`) as (x: X['__xinlock_lite']) => unknown;
+    return f((window as unknown as X).__xinlock_lite);
   }, fn.toString()) as Promise<T>;
 }
 
@@ -79,7 +79,7 @@ test('D-067-1 点击末行下方正文空白 → 末尾新建空文本行并可�
   // 自动保存：状态栏变为已保存时间，VaultDoc 内包含新行
   await expect(page.locator('#save-state')).toHaveText(/^已保存 \d{2}:\d{2}:\d{2}$/, { timeout: 6000 });
   const saved = await page.evaluate(() =>
-    (window as unknown as X).__xinlock.getDoc().tabs[0].lines.map((l: { text?: string }) => l.text),
+    (window as unknown as X).__xinlock_lite.getDoc().tabs[0].lines.map((l: { text?: string }) => l.text),
   );
   expect(saved).toEqual(['甲', '乙', '丙']);
 
@@ -195,8 +195,8 @@ test('D-067-2 Ctrl+Enter：编辑态 / 非编辑态到末尾新行；末行已�
 test('D-067-2b 首次数据目录模态（#firstrun-datadir）打开时 Ctrl+Enter 不拦截、不关闭模态', async ({ page }) => {
   const errors = collectErrors(page);
   await page.addInitScript((s) => {
-    (window as unknown as Record<string, unknown>).__XINLOCK_MOCK_SEED__ = s;
-  }, { exists: false, firstRun: true, defaultDataDir: 'D:\\DOCS\\xin-lock\\data\\' });
+    (window as unknown as Record<string, unknown>).__XINLOCK_LITE_MOCK_SEED__ = s;
+  }, { exists: false, firstRun: true, defaultDataDir: 'D:\\DOCS\\xin-lock-lite\\data\\' });
   await page.goto('/');
   await page.waitForSelector('#firstrun-datadir');
   await expect(page.locator('#firstrun-data-dir-dialog')).toBeVisible();

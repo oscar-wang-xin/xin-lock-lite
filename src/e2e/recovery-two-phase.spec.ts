@@ -55,25 +55,25 @@ async function lockViaTitlebar(page: Page): Promise<void> {
 
 async function mockState(page: Page): Promise<any> {
   return page.evaluate(() =>
-    (window as unknown as { __xinlock: { mock: { state: () => any } } }).__xinlock.mock.state(),
+    (window as unknown as { __xinlock_lite: { mock: { state: () => any } } }).__xinlock_lite.mock.state(),
   );
 }
 
 async function saveState(page: Page): Promise<any> {
   return page.evaluate(() =>
-    (window as unknown as { __xinlock: { save: { state: () => any } } }).__xinlock.save.state(),
+    (window as unknown as { __xinlock_lite: { save: { state: () => any } } }).__xinlock_lite.save.state(),
   );
 }
 
 async function authState(page: Page): Promise<any> {
   return page.evaluate(() =>
-    (window as unknown as { __xinlock: { auth: { state: () => any } } }).__xinlock.auth.state(),
+    (window as unknown as { __xinlock_lite: { auth: { state: () => any } } }).__xinlock_lite.auth.state(),
   );
 }
 
 async function mockCall(page: Page, method: string): Promise<any> {
   return page.evaluate(
-    (m) => (window as unknown as { __xinlock: { mock: Record<string, () => any> } }).__xinlock.mock[m](),
+    (m) => (window as unknown as { __xinlock_lite: { mock: Record<string, () => any> } }).__xinlock_lite.mock[m](),
     method,
   );
 }
@@ -262,7 +262,7 @@ test.describe('D-048 recovery-key rotation: two-phase frontend', () => {
     // Dirty and submit in the same task so the 800ms autosave debounce cannot fire first;
     // the modal's pre-prepare saveNow() must flush the edit itself.
     await page.evaluate(() => {
-      (window as unknown as { __xinlock: { quickInsert: (t: string) => void } }).__xinlock.quickInsert('date');
+      (window as unknown as { __xinlock_lite: { quickInsert: (t: string) => void } }).__xinlock_lite.quickInsert('date');
       (document.querySelector('#m-recsubmit') as HTMLButtonElement).click();
     });
     const modal = page.locator('.recovery-key-modal');

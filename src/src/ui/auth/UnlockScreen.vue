@@ -154,7 +154,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <AuthFrame sub="鑫锁 · 本地加密" label="解锁">
+  <AuthFrame sub="鑫锁.lite · 本地加密" label="解锁">
     <form id="lock-form" autocomplete="off" novalidate :class="{ shake: shaking }" @submit.prevent="onSubmit">
       <label class="field">
         <span>{{ t('主密码') }}</span>

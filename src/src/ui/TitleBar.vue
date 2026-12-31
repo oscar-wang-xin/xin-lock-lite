@@ -94,9 +94,9 @@ onBeforeUnmount(() => {
 <template>
   <header class="titlebar" @mousedown="onHeaderMouseDown" @dblclick="onHeaderDblClick">
     <div class="seal" aria-hidden="true">鑫</div>
-    <div class="brand">XIN-LOCK</div>
+    <div class="brand">xin-lock-lite</div>
     <div class="sepv" aria-hidden="true"></div>
-    <div class="subtitle">{{ t('鑫锁 · 本地加密') }}</div>
+    <div class="subtitle">{{ t('鑫锁.lite · 本地加密') }}</div>
     <div class="tb-right">
       <div class="lock-pill" :title="t('内容整体加密，仅保存在本机')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

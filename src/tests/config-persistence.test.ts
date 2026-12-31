@@ -556,9 +556,9 @@ describe('W5 SettingsDrawer data & backups', () => {
   it('shows custom data dir, latest 2 backups with local time / size / corrupt tag, opens dir', async () => {
     const b = resetMockBridge(
       seed({
-        dataDir: 'D:\\XIN-LOCK-DATA',
+        dataDir: 'D:\\xin-lock-lite-DATA',
         isCustom: true,
-        defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
+        defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
         backups,
       }),
     );
@@ -566,7 +566,7 @@ describe('W5 SettingsDrawer data & backups', () => {
     await flushPromises();
     await nextTick();
 
-    expect(wrapper.find('.data-dir').text()).toBe('D:\\XIN-LOCK-DATA');
+    expect(wrapper.find('.data-dir').text()).toBe('D:\\xin-lock-lite-DATA');
     const text = wrapper.find('#drawer').text();
     expect(text).toContain('自定义目录');
     expect(wrapper.find('#btn-reset-data').exists()).toBe(true);
@@ -639,8 +639,8 @@ describe('W5 SettingsDrawer shell', () => {
 
     // About: name and version only.
     const text = wrapper.find('#drawer').text();
-    expect(wrapper.find('.about-name').text()).toContain('XIN-LOCK 鑫锁');
-    expect(wrapper.find('.about-ver').text()).toBe('v0.1.0');
+    expect(wrapper.find('.about-name').text()).toContain('xin-lock-lite · 鑫锁.lite');
+    expect(wrapper.find('.about-ver').text()).toBe('v0.1.1');
     expect(wrapper.find('.about-mail').exists()).toBe(false);
     expect(text).not.toContain('技术栈');
     expect(text).not.toContain('未加密原型');

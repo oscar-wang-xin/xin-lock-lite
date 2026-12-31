@@ -18,9 +18,9 @@ async function settle(page: Page): Promise<void> {
 
 async function setConfig(page: Page, patch: Record<string, unknown>): Promise<void> {
   await page.evaluate((p) => {
-    const w = window as unknown as { __xinlock?: { setConfig: (x: Record<string, unknown>) => unknown } };
-    if (!w.__xinlock) throw new Error('window.__xinlock hook missing');
-    w.__xinlock.setConfig(p);
+    const w = window as unknown as { __xinlock_lite?: { setConfig: (x: Record<string, unknown>) => unknown } };
+    if (!w.__xinlock_lite) throw new Error('window.__xinlock_lite hook missing');
+    w.__xinlock_lite.setConfig(p);
   }, patch);
   await page.waitForTimeout(60);
 }
@@ -38,8 +38,8 @@ test('01 default theme (宣纸 · 墨松, light window) renders and matches the 
     await expect(page.locator(sel).first()).toBeVisible();
   }
   await expect(page.locator('.titlebar .seal')).toHaveText('鑫');
-  await expect(page.locator('.titlebar .brand')).toHaveText('XIN-LOCK');
-  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁 · 本地加密');
+  await expect(page.locator('.titlebar .brand')).toHaveText('xin-lock-lite');
+  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁.lite · 本地加密');
   await expect(page.locator('.lock-pill')).toHaveText('已加密 · 仅本机');
   await expect(page.locator('.tab.on .tab-name')).toHaveText('密码本');
   await expect(page.locator('.paper-wrap .watermark')).toHaveText('鑫');
@@ -132,7 +132,7 @@ test('03 language switch zh ↔ en updates chrome, preserves user data', async (
   await gotoSeededApp(page);
   await settle(page);
 
-  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁 · 本地加密');
+  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁.lite · 本地加密');
   await expect(page.locator('.searchbar input')).toHaveAttribute('placeholder', '输入文字，搜索所有标签页…');
   await expect(page.locator('.tb-btn').first()).toHaveText('配置');
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('zh-CN');
@@ -157,7 +157,7 @@ test('03 language switch zh ↔ en updates chrome, preserves user data', async (
 
   await setConfig(page, { lang: 'zh' });
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('zh-CN');
-  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁 · 本地加密');
+  await expect(page.locator('.titlebar .subtitle')).toHaveText('鑫锁.lite · 本地加密');
   await expect(page.locator('.tb-btn').first()).toHaveText('配置');
   await expect(page.locator('.searchbar input')).toHaveAttribute('placeholder', '输入文字，搜索所有标签页…');
   await expect(page.locator('.lockstate')).toHaveText('5 分钟锁定');
@@ -175,7 +175,7 @@ test('04 font / size / leading changes update --ff-body and computed --lh', asyn
 
   await setConfig(page, { font: 'f:Georgia' }); // legacy f: value normalized → georgia
   expect(await cssVar(page, '--ff-body')).toContain('Georgia');
-  expect(await page.evaluate(() => (window as any).__xinlock.getConfig().font)).toBe('georgia');
+  expect(await page.evaluate(() => (window as any).__xinlock_lite.getConfig().font)).toBe('georgia');
 
   await setConfig(page, { size: 16, leading: 1.65 });
   expect(await cssVar(page, '--fs')).toBe('16px');

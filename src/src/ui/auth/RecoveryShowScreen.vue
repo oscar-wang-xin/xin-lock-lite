@@ -70,7 +70,7 @@ async function onSkipConfirm(): Promise<void> {
 </script>
 
 <template>
-  <AuthFrame sub="鑫锁 · 恢复密钥" wide label="保存恢复密钥">
+  <AuthFrame sub="鑫锁.lite · 恢复密钥" wide label="保存恢复密钥">
     <h1 id="recshow-title" class="auth-title">{{ t(title) }}</h1>
     <p id="recshow-desc" class="auth-desc">{{ t(desc) }}</p>
     <div id="recshow-key" class="reckey" role="textbox" aria-readonly="true" :aria-label="t('恢复密钥')">

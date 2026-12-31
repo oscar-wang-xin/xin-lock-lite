@@ -392,7 +392,7 @@ export interface MockSeed {
   tmpResidual?: boolean;
   backups?: MockBackupSeed[];
   dataDir?: string;
- /** 默认数据目录（mock 未给时回退 dataDir / 'mock://XIN-LOCK'）。 */
+ /** 默认数据目录（mock 未给时回退 dataDir / 'mock://xin-lock-lite'）。 */
   defaultDataDir?: string;
   isCustom?: boolean;
   customUnavailable?: boolean;
@@ -503,7 +503,7 @@ interface MockCloseTestHooks {
 const mockCloseHooks = new WeakMap<MockState, MockCloseTestHooks>();
 
 /* ---------- mock lock guard（同后端规则；localStorage 持久化使刷新保持） ---------- */
-const MOCK_LOCK_GUARD_KEY = 'xinlock_mock_lockguard_v1';
+const MOCK_LOCK_GUARD_KEY = 'xinlocklite_mock_lockguard_v1';
 const MOCK_FAIL_FREE = 4;
 const MOCK_FAIL_LOCKOUT = 10;
 const MOCK_COOLDOWN_SECS = [15, 30, 60, 120, 300] as const;
@@ -653,8 +653,8 @@ export function createMockBridge(seed: MockSeed = {}): Bridge & { readonly state
     configRecovered: seed.configRecovered ?? false,
     corrupt: seed.corrupt ?? (inferredExists ? false : null),
     tmpResidual: seed.tmpResidual ?? false,
-    dataDir: seed.dataDir ?? 'mock://XIN-LOCK',
-    defaultDataDir: seed.defaultDataDir ?? seed.dataDir ?? 'mock://XIN-LOCK',
+    dataDir: seed.dataDir ?? 'mock://xin-lock-lite',
+    defaultDataDir: seed.defaultDataDir ?? seed.dataDir ?? 'mock://xin-lock-lite',
     isCustom: seed.isCustom ?? false,
     customUnavailable: seed.customUnavailable ?? false,
     customPath: seed.customPath ?? null,
@@ -1289,11 +1289,11 @@ export function createMockBridge(seed: MockSeed = {}): Bridge & { readonly state
 
 function readWindowSeed(): MockSeed {
   if (typeof window === 'undefined') return {};
-  const raw = (window as unknown as { __XINLOCK_MOCK_SEED__?: unknown }).__XINLOCK_MOCK_SEED__;
+  const raw = (window as unknown as { __XINLOCK_LITE_MOCK_SEED__?: unknown }).__XINLOCK_LITE_MOCK_SEED__;
   return raw && typeof raw === 'object' ? (raw as MockSeed) : {};
 }
 
-/** Default singleton mock seeded from `window.__XINLOCK_MOCK_SEED__` (e2e) or empty (fresh install). */
+/** Default singleton mock seeded from `window.__XINLOCK_LITE_MOCK_SEED__` (e2e) or empty (fresh install). */
 export const mockBridge = createMockBridge(readWindowSeed());
 
 let activeBridge: Bridge = isTauriRuntime() ? makeRealBridge() : mockBridge;
@@ -1350,8 +1350,8 @@ function installMockHooks(): void {
   if (typeof window === 'undefined') return;
  // mock test hooks must not exist in the shipped Tauri app.
   if (isTauriRuntime()) return;
-  const w = window as unknown as { __xinlock?: Record<string, unknown> };
-  const base = w.__xinlock ?? {};
+  const w = window as unknown as { __xinlock_lite?: Record<string, unknown> };
+  const base = w.__xinlock_lite ?? {};
   const mock = {
     state: () => {
       const s = activeMockState();
@@ -1459,7 +1459,7 @@ function installMockHooks(): void {
     },
     getLockClock: () => activeMockState()?.lockClockMs ?? null,
   };
-  w.__xinlock = { ...base, mock };
+  w.__xinlock_lite = { ...base, mock };
 }
 
 installMockHooks();

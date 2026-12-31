@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * / confirm restoring the data folder to the default `<文档>\xin-lock\data\`.
+ * / confirm restoring the data folder to the default `<文档>\xin-lock-lite\data\`.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { t } from '../../i18n/index.ts';

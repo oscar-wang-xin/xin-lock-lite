@@ -1128,7 +1128,7 @@ mod tests {
         let built = make_vault(password, true, VaultDoc::empty(NOW));
         let (header, _payload) = split_header(&built.bytes);
         let obj = header.as_object().unwrap();
- // 顶层键与顺序
+        // 顶层键与顺序
         let keys: Vec<&str> = obj.keys().map(String::as_str).collect();
         assert_eq!(
             keys,
@@ -1516,7 +1516,7 @@ mod tests {
         // 非法 JSON
         let bad_header = encode_container(b"{not json", &payload).unwrap();
         check(&bad_header);
- // header 不是 UTF-8
+        // header 不是 UTF-8
         let bad_utf8 = encode_container(&[0xff, 0xfe, 0xfd], &payload).unwrap();
         check(&bad_utf8);
 
@@ -2113,7 +2113,7 @@ mod tests {
             .is_ok());
     }
 
-// ---- 明文 VaultDoc 清零 ----
+    // ---- 明文 VaultDoc 清零 ----
 
     fn secret_map(entries: &[(&str, Value)]) -> serde_json::Map<String, Value> {
         let mut m = serde_json::Map::new();

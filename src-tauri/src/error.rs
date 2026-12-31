@@ -12,11 +12,11 @@ pub enum AppError {
     #[error("主密码不正确，请重试")]
     WrongPassword,
 
- /// 连续错误达到上限且账册已设恢复密钥 → 主密码解锁已停用（只能恢复密钥重置）。
+    /// 连续错误达到上限且账册已设恢复密钥 → 主密码解锁已停用（只能恢复密钥重置）。
     #[error("已连续输错 10 次，主密码解锁已停用。请用恢复密钥重置主密码。")]
     PasswordLocked,
 
- /// 第 5–9 次错误后处于冷却（或未设恢复密钥的 300 秒封顶冷却），不跑 KDF。
+    /// 第 5–9 次错误后处于冷却（或未设恢复密钥的 300 秒封顶冷却），不跑 KDF。
     #[error("主密码不正确，请 {retry_after_sec} 秒后重试")]
     TooManyAttempts { retry_after_sec: u64 },
 
@@ -86,7 +86,7 @@ pub enum AppError {
 }
 
 impl AppError {
- /// 稳定错误码（给前端按码映射文案 / 状态机；契约见 bridge 模块）。
+    /// 稳定错误码（给前端按码映射文案 / 状态机；契约见 bridge 模块）。
     pub fn code(&self) -> &'static str {
         match self {
             AppError::WrongPassword => "WRONG_PASSWORD",
@@ -123,7 +123,7 @@ impl Serialize for AppError {
     {
         match self {
             AppError::TooManyAttempts { retry_after_sec } => {
- // 冷却错误额外带 retryAfterSec（其余错误仍为 2 字段 {code,message}）。
+                // 冷却错误额外带 retryAfterSec（其余错误仍为 2 字段 {code,message}）。
                 let mut st = serializer.serialize_struct("AppError", 3)?;
                 st.serialize_field("code", self.code())?;
                 st.serialize_field("message", &self.message())?;

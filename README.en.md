@@ -6,11 +6,11 @@
 
 <p align="center">
   A local encrypted notebook for your passwords and API keys<br>
-  XIN-LOCK · your data stays on your computer
+  xin-lock-lite · your data stays on your computer
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.1-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
@@ -24,7 +24,7 @@
 
 ## Overview
 
-xin-lock-lite (shown in the app as **XIN-LOCK**) is a local encrypted password notebook for Windows, macOS, and Linux. It is made for the growing collection of website passwords, API keys, and account details you need to keep track of.
+xin-lock-lite (**鑫锁.lite**) is a local encrypted password notebook for Windows, macOS, and Linux. It is made for the growing collection of website passwords, API keys, and account details you need to keep track of.
 
 It works like a paper notebook you can reach for anytime: organize with tabs, write line by line, and use line tags, strike-through, find & replace, and quick input. The difference is that everything is encrypted with your master password before it is saved, and it never leaves your computer.
 
@@ -57,21 +57,21 @@ No account or internet connection is required, and the app never sends your data
 
 ## Download
 
-Version `v0.1.0` is published on [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.0):
+Version `v0.1.1` is published on [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.1):
 
 | Platform | File | Description |
 | --- | --- | --- |
-| Windows x64 | [`xin-lock_0.1.0_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
-| Windows x64 | [`xin-lock-v0.1.0-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock-v0.1.0-win-x64-portable.zip) | Portable package; extract and run `xin-lock.exe` |
-| macOS Universal | [`xin-lock_0.1.0_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_universal.dmg) | Apple Silicon and Intel; drag XIN-LOCK into Applications after opening |
-| Linux x64 | [`xin-lock_0.1.0_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.deb) | Debian / Ubuntu package; install with `sudo apt install ./xin-lock_0.1.0_amd64.deb` |
-| Linux x64 | [`xin-lock_0.1.0_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.AppImage) | Portable AppImage; make it executable (`chmod +x`) and run |
-| Checksums | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256 checksums for all release files |
+| Windows x64 | [`xin-lock-lite_0.1.1_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
+| Windows x64 | [`xin-lock-lite-v0.1.1-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite-v0.1.1-win-x64-portable.zip) | Portable package; extract and run `xin-lock-lite.exe` |
+| macOS Universal | [`xin-lock-lite_0.1.1_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_universal.dmg) | Apple Silicon and Intel; drag xin-lock-lite into Applications after opening |
+| Linux x64 | [`xin-lock-lite_0.1.1_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_amd64.deb) | Debian / Ubuntu package; install with `sudo apt install ./xin-lock-lite_0.1.1_amd64.deb` |
+| Linux x64 | [`xin-lock-lite_0.1.1_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/xin-lock-lite_0.1.1_amd64.AppImage) | Portable AppImage; make it executable (`chmod +x`) and run |
+| Checksums | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.1/SHA256SUMS.txt) | SHA-256 checksums for all release files |
 
 Verify a downloaded file:
 
 ```powershell
-Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\xin-lock-lite_0.1.1_x64-setup.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -82,7 +82,7 @@ The app is not code-signed yet: Windows SmartScreen may show a warning on first 
 
 ## Data and Privacy
 
-All data stays in the local data directory, which defaults to `<Documents>/xin-lock/data` (usually `C:\Users\<username>\Documents\xin-lock\data` on Windows, and `~/Documents/xin-lock/data` on macOS and Linux). You can choose another directory on first run or set the `XIN_LOCK_DATA_DIR` environment variable.
+All data stays in the local data directory, which defaults to `<Documents>/xin-lock-lite/data` (usually `C:\Users\<username>\Documents\xin-lock-lite\data` on Windows, and `~/Documents/xin-lock-lite/data` on macOS and Linux). You can choose another directory on first run or set the `XIN_LOCK_LITE_DATA_DIR` environment variable.
 
 ```text
 vault.xinlock      current notebook (encrypted file)
@@ -91,7 +91,7 @@ config.json        plaintext settings (theme, font, size, etc.; no notebook cont
 lock-guard.json    lock-screen failed-attempt count and cooldown state
 ```
 
-- **Upgrades and reinstalls** keep your notebook and settings intact.
+- **Upgrades and reinstalls** keep your notebook and settings intact; data from the previous `xin-lock` folder is migrated to `xin-lock-lite` on first launch.
 - **Uninstalling** asks whether to delete your data files, and keeps them by default. If you keep them, simply reinstall and unlock with your original master password or recovery key. If you choose to delete them, the notebook, backups, and settings are removed together.
 - Copy the entire data directory to another computer to migrate your notebook.
 
@@ -166,7 +166,7 @@ src/               Frontend (Vue 3 + TypeScript + Vite)
   tests/           Frontend unit tests
   e2e/             Playwright end-to-end tests
 src-tauri/         Rust backend (Tauri commands, crypto, storage, window)
-dist/              v0.1.0 release artifacts
+dist/              v0.1.1 release artifacts
 ```
 
 ## Contributing

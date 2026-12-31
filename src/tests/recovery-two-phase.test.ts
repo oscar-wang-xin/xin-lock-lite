@@ -101,7 +101,7 @@ function displayedKey(): string {
 }
 
 function mockHooks(): any {
-  return (window as unknown as { __xinlock?: { mock?: any } }).__xinlock?.mock;
+  return (window as unknown as { __xinlock_lite?: { mock?: any } }).__xinlock_lite?.mock;
 }
 
 beforeEach(() => {

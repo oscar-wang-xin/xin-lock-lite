@@ -1036,7 +1036,7 @@ export function backFromCorrupt(): void {
   authState.screen = 'unlock';
 }
 
-/* ---------- test helpers + window.__xinlock hooks ---------- */
+/* ---------- test helpers + window.__xinlock_lite hooks ---------- */
 
 export function resetAuthForTests(): void {
   autoLock.stop();
@@ -1083,8 +1083,8 @@ function installAuthHooks(): void {
   if (typeof window === 'undefined') return;
  // test hooks must not exist in the shipped Tauri app.
   if (isTauriRuntime()) return;
-  const w = window as unknown as { __xinlock?: Record<string, unknown> };
-  const base = w.__xinlock ?? {};
+  const w = window as unknown as { __xinlock_lite?: Record<string, unknown> };
+  const base = w.__xinlock_lite ?? {};
   const auth = {
     state: () => ({
       screen: authState.screen,
@@ -1107,7 +1107,7 @@ function installAuthHooks(): void {
     getBackups: () => authState.backups.map((b) => ({ ...b })),
     restoreSelected: () => authState.restoreSelected,
   };
-  w.__xinlock = { ...base, auth };
+  w.__xinlock_lite = { ...base, auth };
 }
 
 installAuthHooks();

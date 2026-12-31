@@ -50,7 +50,7 @@ function docText(): string {
   return session.getDoc().tabs[0]?.lines?.[0]?.text ?? '';
 }
 function hooks() {
-  return (window as unknown as { __xinlock?: { mock?: any } }).__xinlock?.mock;
+  return (window as unknown as { __xinlock_lite?: { mock?: any } }).__xinlock_lite?.mock;
 }
 let wrapper: VueWrapper | null = null;
 async function mountApp(seed: MockSeed) {

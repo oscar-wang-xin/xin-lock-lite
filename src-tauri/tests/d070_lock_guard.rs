@@ -5,11 +5,11 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use xin_lock_lib::commands::{AppState, CredentialKind, LockGuardState};
-use xin_lock_lib::crypto::KdfSpec;
-use xin_lock_lib::error::AppError;
-use xin_lock_lib::lock_guard;
-use xin_lock_lib::vault::VaultDoc;
+use xin_lock_lite_lib::commands::{AppState, CredentialKind, LockGuardState};
+use xin_lock_lite_lib::crypto::KdfSpec;
+use xin_lock_lite_lib::error::AppError;
+use xin_lock_lite_lib::lock_guard;
+use xin_lock_lite_lib::vault::VaultDoc;
 
 fn fast() -> Option<KdfSpec> {
     Some(KdfSpec::test_fast())
@@ -568,7 +568,7 @@ fn d070_copy_data_to_migrates_lock_guard_sidecar() {
     let guard_bytes = r#"{"vault_id":"vid-mig","fails":6,"cooldown_until_ms":123456,"cooldown_sec":30,"last_fail_at_ms":1000}"#;
     let src_guard = lock_guard::lock_guard_path(&src);
     std::fs::write(&src_guard, guard_bytes).unwrap();
-    xin_lock_lib::storage::copy_data_to(&src, &dst).unwrap();
+    xin_lock_lite_lib::storage::copy_data_to(&src, &dst).unwrap();
     let dst_guard = lock_guard::lock_guard_path(&dst);
     assert_eq!(
         std::fs::read_to_string(&dst_guard).unwrap(),
@@ -580,7 +580,7 @@ fn d070_copy_data_to_migrates_lock_guard_sidecar() {
     let dst2 = tmp.path().join("dst2");
     std::fs::create_dir_all(&dst2).unwrap();
     std::fs::write(lock_guard::lock_guard_path(&dst2), b"target-stale").unwrap();
-    xin_lock_lib::storage::copy_data_to(&src, &dst2).unwrap();
+    xin_lock_lite_lib::storage::copy_data_to(&src, &dst2).unwrap();
     assert_eq!(
         std::fs::read_to_string(lock_guard::lock_guard_path(&dst2)).unwrap(),
         guard_bytes

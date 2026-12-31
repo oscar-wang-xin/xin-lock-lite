@@ -35,8 +35,8 @@ async function shot(page: Page, name: string): Promise<void> {
 async function mockCall<T>(page: Page, fn: string, ...args: unknown[]): Promise<T> {
   return page.evaluate(
     ({ f, a }) => {
-      const mock = (window as unknown as { __xinlock: { mock: Record<string, (...xs: unknown[]) => T> } })
-        .__xinlock.mock;
+      const mock = (window as unknown as { __xinlock_lite: { mock: Record<string, (...xs: unknown[]) => T> } })
+        .__xinlock_lite.mock;
       return mock[f](...a);
     },
     { f: fn, a: args },
@@ -54,14 +54,14 @@ async function setFailSave(page: Page, value: boolean): Promise<void> {
 async function typeInEditor(page: Page, text: string, line = 0, col = 0): Promise<void> {
   await page.locator('.cm-content').click();
   await page.evaluate(({ l, c }) => {
-    (window as unknown as { __xinlock: { typeAt: (line: number, col: number) => void } }).__xinlock.typeAt(l, c);
+    (window as unknown as { __xinlock_lite: { typeAt: (line: number, col: number) => void } }).__xinlock_lite.typeAt(l, c);
   }, { l: line, c: col });
   await page.keyboard.type(text);
 }
 
 async function docIncludes(page: Page, text: string): Promise<boolean> {
   return page.evaluate((needle) => {
-    const doc = (window as unknown as { __xinlock: { getDoc: () => unknown } }).__xinlock.getDoc();
+    const doc = (window as unknown as { __xinlock_lite: { getDoc: () => unknown } }).__xinlock_lite.getDoc();
     return JSON.stringify(doc).includes(needle);
   }, text);
 }
@@ -149,7 +149,7 @@ test('02 Ctrl+S flushes immediately (no duplicate debounced call); clean Ctrl+S 
   // Saved immediately, well before the 800ms debounce.
   await page.waitForFunction(
     () => {
-      const s = (window as unknown as { __xinlock: { save: { state: () => { status: string } } } }).__xinlock.save.state();
+      const s = (window as unknown as { __xinlock_lite: { save: { state: () => { status: string } } } }).__xinlock_lite.save.state();
       return s.status === 'saved';
     },
     undefined,
@@ -248,7 +248,7 @@ test('05 lock discard: second confirmation spells out unsaved count; discard wip
   await page.waitForSelector('#lock-pw');
   expect((await mockState(page)).saveCalls).toBe(0);
   const wiped = await page.evaluate(() => {
-    const h = (window as unknown as { __xinlock: { getDoc: () => { tabs: unknown[] } } }).__xinlock;
+    const h = (window as unknown as { __xinlock_lite: { getDoc: () => { tabs: unknown[] } } }).__xinlock_lite;
     return h.getDoc().tabs;
   });
   expect(wiped).toEqual([]);
@@ -266,8 +266,8 @@ test('06 auto-lock save failure opens the guard; cancel keeps editing with auto-
 
   await page.evaluate(() => {
     const auth = (window as unknown as {
-      __xinlock: { auth: { advanceClock: (ms: number) => void; checkAutoLock: () => void } };
-    }).__xinlock.auth;
+      __xinlock_lite: { auth: { advanceClock: (ms: number) => void; checkAutoLock: () => void } };
+    }).__xinlock_lite.auth;
     auth.advanceClock(5 * 60 * 1000);
     auth.checkAutoLock();
   });
@@ -281,8 +281,8 @@ test('06 auto-lock save failure opens the guard; cancel keeps editing with auto-
   expect(await docIncludes(page, '自动锁内容')).toBe(true);
   const st = await page.evaluate(() => {
     const h = (window as unknown as {
-      __xinlock: { auth: { state: () => { screen: string }; getAutoLockMinutes: () => number } };
-    }).__xinlock;
+      __xinlock_lite: { auth: { state: () => { screen: string }; getAutoLockMinutes: () => number } };
+    }).__xinlock_lite;
     return { screen: h.auth.state().screen, minutes: h.auth.getAutoLockMinutes() };
   });
   expect(st).toEqual({ screen: 'app', minutes: 5 });
@@ -407,7 +407,7 @@ test('09 drawer backup list refreshes after a save_vault while the drawer is ope
 
   // Dirty the document while the drawer stays open (inserts a date token).
   await page.evaluate(() => {
-    (window as unknown as { __xinlock: { quickInsert: (t: string) => void } }).__xinlock.quickInsert('date');
+    (window as unknown as { __xinlock_lite: { quickInsert: (t: string) => void } }).__xinlock_lite.quickInsert('date');
   });
   await expect(page.locator('.drawer .bk-row')).toHaveCount(1, { timeout: 4000 });
   const row = page.locator('.drawer .bk-row').first();

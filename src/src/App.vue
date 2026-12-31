@@ -503,12 +503,12 @@ void lockNote;
       <section v-if="screen === 'loading'" class="auth" :aria-label="t('正在检查账册…')">
         <div class="auth-inner">
           <div class="auth-seal" aria-hidden="true">鑫</div>
-          <div class="auth-brand">XIN-LOCK</div>
+          <div class="auth-brand">xin-lock-lite</div>
           <p class="auth-note" aria-live="polite">{{ loadingText }}</p>
           <button v-if="authState.bootError" class="btn-ghost" type="button" @click="retryBoot">
             {{ t('重试') }}
           </button>
-          <p class="auth-proto">{{ t('XIN-LOCK 鑫锁 · v{version}', { version: APP_VERSION }) }}</p>
+          <p class="auth-proto">{{ t('xin-lock-lite · 鑫锁.lite · v{version}', { version: APP_VERSION }) }}</p>
         </div>
       </section>
 

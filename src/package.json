@@ -1,9 +1,9 @@
 {
-  "name": "xin-lock-web",
+  "name": "xin-lock-lite-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
-  "description": "XIN-LOCK — local encrypted notebook (Vue 3 + TypeScript + Vite frontend)",
+  "description": "xin-lock-lite — local encrypted notebook (Vue 3 + TypeScript + Vite frontend)",
   "scripts": {
     "dev": "vite --port 5180 --strictPort",
     "build": "vue-tsc --noEmit && vite build",

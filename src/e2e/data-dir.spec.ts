@@ -19,10 +19,10 @@ test.beforeAll(() => {
   fs.mkdirSync(shotsDir, { recursive: true });
 });
 
-type X = { __xinlock: any };
+type X = { __xinlock_lite: any };
 
 async function mockState(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as X).__xinlock.mock.state());
+  return page.evaluate(() => (window as unknown as X).__xinlock_lite.mock.state());
 }
 
 async function openDrawer(page: Page) {
@@ -49,7 +49,7 @@ test.describe('D-063 data folder settings', () => {
   test('default state: default mode, change/open visible, restore hidden', async ({ page }) => {
     const errors = collectErrors(page);
     const drawer = await bootDrawer(page, {});
-    await expect(drawer.locator('.data-dir')).toHaveText('mock://XIN-LOCK');
+    await expect(drawer.locator('.data-dir')).toHaveText('mock://xin-lock-lite');
     await expect(drawer).toContainText('默认目录');
     await expect(drawer.locator('#btn-change-data')).toBeVisible();
     await expect(drawer.locator('#btn-open-data')).toBeVisible();
@@ -64,7 +64,7 @@ test.describe('D-063 data folder settings', () => {
 
   test('change folder full flow: modal copy, focus, cancel, confirm, toast, state', async ({ page }) => {
     const errors = collectErrors(page);
-    const drawer = await bootDrawer(page, { pickFolderResult: 'D:\\XIN-LOCK-New\\' });
+    const drawer = await bootDrawer(page, { pickFolderResult: 'D:\\xin-lock-lite-New\\' });
     await drawer.locator('#btn-change-data').click();
     const dialog = page.locator('#change-data-dir-dialog');
     await expect(dialog).toBeVisible();
@@ -77,7 +77,7 @@ test.describe('D-063 data folder settings', () => {
     expect(text).toContain('原目录都会保留不动；切换后重启应用生效。');
     expect(text).not.toContain('正式版先打开系统文件夹选择框');
     await expect(dialog.locator('.mdir span')).toHaveText('选中目录');
-    await expect(dialog.locator('.mdir code')).toHaveText('D:\\XIN-LOCK-New\\');
+    await expect(dialog.locator('.mdir code')).toHaveText('D:\\xin-lock-lite-New\\');
     await expect(dialog.locator('#change-data-dir-confirm')).toHaveText('确认更改');
     await expect(dialog.locator('#change-data-dir-cancel')).toHaveText('取消');
     await expect(dialog.locator('#change-data-dir-confirm')).toBeFocused();
@@ -95,10 +95,10 @@ test.describe('D-063 data folder settings', () => {
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.toast')).toContainText('已切换数据目录（重启后生效）');
     const st = await mockState(page);
-    expect(st.changeDataDirCalls).toEqual(['D:\\XIN-LOCK-New\\']);
-    expect(st.dataDir).toBe('D:\\XIN-LOCK-New\\');
+    expect(st.changeDataDirCalls).toEqual(['D:\\xin-lock-lite-New\\']);
+    expect(st.dataDir).toBe('D:\\xin-lock-lite-New\\');
     expect(st.isCustom).toBe(true);
-    await expect(drawer.locator('.data-dir')).toHaveText('D:\\XIN-LOCK-New\\');
+    await expect(drawer.locator('.data-dir')).toHaveText('D:\\xin-lock-lite-New\\');
     await expect(drawer).toContainText('自定义目录');
     await expect(drawer.locator('#btn-reset-data')).toBeVisible();
     await shot(page, '03-custom-mode.png');
@@ -128,25 +128,25 @@ test.describe('D-063 data folder settings', () => {
   test('change failure shows toast and keeps current folder', async ({ page }) => {
     const errors = collectErrors(page);
     const drawer = await bootDrawer(page, {
-      pickFolderResult: 'D:\\XIN-LOCK-New',
+      pickFolderResult: 'D:\\xin-lock-lite-New',
       failChangeDataDir: true,
     });
     await drawer.locator('#btn-change-data').click();
     await page.locator('#change-data-dir-confirm').click();
     await expect(page.locator('.toast')).toContainText('更改数据目录失败');
     await expect(page.locator('#change-data-dir-dialog')).toHaveCount(0);
-    await expect(drawer.locator('.data-dir')).toHaveText('mock://XIN-LOCK');
+    await expect(drawer.locator('.data-dir')).toHaveText('mock://xin-lock-lite');
     await expect(drawer).toContainText('默认目录');
-    expect((await mockState(page)).dataDir).toBe('mock://XIN-LOCK');
+    expect((await mockState(page)).dataDir).toBe('mock://xin-lock-lite');
     expect(errors).toEqual([]);
   });
 
   test('restore default folder: modal, cancel, confirm, toast, state', async ({ page }) => {
     const errors = collectErrors(page);
     const drawer = await bootDrawer(page, {
-      dataDir: 'D:\\XIN-LOCK-DATA',
+      dataDir: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
+      defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
     });
     await expect(drawer.locator('#btn-reset-data')).toBeVisible();
     await drawer.locator('#btn-reset-data').click();
@@ -154,7 +154,7 @@ test.describe('D-063 data folder settings', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('h2')).toHaveText('恢复默认数据目录');
     await expect(dialog.locator('.modal-body')).toContainText(
-      '将把数据目录恢复为默认的「D:\\XIN-LOCK-DEFAULT」。若默认目录没有账册，会把当前账册、设置与备份复制过去；原目录保留不动。切换后重启应用生效。',
+      '将把数据目录恢复为默认的「D:\\xin-lock-lite-DEFAULT」。若默认目录没有账册，会把当前账册、设置与备份复制过去；原目录保留不动。切换后重启应用生效。',
     );
     await expect(dialog.locator('#reset-data-dir-confirm')).toHaveText('恢复默认目录');
     await expect(dialog.locator('#reset-data-dir-cancel')).toHaveText('取消');
@@ -164,7 +164,7 @@ test.describe('D-063 data folder settings', () => {
     await dialog.locator('#reset-data-dir-cancel').click();
     await expect(dialog).toHaveCount(0);
     expect((await mockState(page)).resetDataDirCalls).toBe(0);
-    await expect(drawer.locator('.data-dir')).toHaveText('D:\\XIN-LOCK-DATA');
+    await expect(drawer.locator('.data-dir')).toHaveText('D:\\xin-lock-lite-DATA');
 
     await drawer.locator('#btn-reset-data').click();
     await expect(dialog).toBeVisible();
@@ -173,9 +173,9 @@ test.describe('D-063 data folder settings', () => {
     await expect(page.locator('.toast')).toContainText('已恢复默认数据目录（重启后生效）');
     const st = await mockState(page);
     expect(st.resetDataDirCalls).toBe(1);
-    expect(st.dataDir).toBe('D:\\XIN-LOCK-DEFAULT');
+    expect(st.dataDir).toBe('D:\\xin-lock-lite-DEFAULT');
     expect(st.isCustom).toBe(false);
-    await expect(drawer.locator('.data-dir')).toHaveText('D:\\XIN-LOCK-DEFAULT');
+    await expect(drawer.locator('.data-dir')).toHaveText('D:\\xin-lock-lite-DEFAULT');
     await expect(drawer).toContainText('默认目录');
     await expect(drawer.locator('#btn-reset-data')).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -202,10 +202,10 @@ test.describe('D-063 data folder settings', () => {
   test('English copy for change and restore modals', async ({ page }) => {
     const errors = collectErrors(page);
     const drawer = await bootDrawer(page, {
-      dataDir: 'D:\\XIN-LOCK-DATA',
+      dataDir: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
-      pickFolderResult: 'D:\\XIN-LOCK-New',
+      defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
+      pickFolderResult: 'D:\\xin-lock-lite-New',
     });
     await drawer.locator('[data-key="lang"] button[data-val="en"]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -227,7 +227,7 @@ test.describe('D-063 data folder settings', () => {
     const resetDialog = page.locator('#reset-data-dir-dialog');
     await expect(resetDialog.locator('h2')).toHaveText('Restore default data folder');
     await expect(resetDialog.locator('.modal-body')).toContainText(
-      'Restore the data folder to the default “D:\\XIN-LOCK-DEFAULT”. If the default folder has no vault, the current vault, settings and backups are copied there; the original folder is kept untouched. The app restarts to apply.',
+      'Restore the data folder to the default “D:\\xin-lock-lite-DEFAULT”. If the default folder has no vault, the current vault, settings and backups are copied there; the original folder is kept untouched. The app restarts to apply.',
     );
     await expect(resetDialog.locator('#reset-data-dir-confirm')).toHaveText('Restore default folder');
     await shot(page, '06-en-reset-modal.png');
@@ -237,10 +237,10 @@ test.describe('D-063 data folder settings', () => {
   test('Esc and mask only close the data-dir modal, not the drawer; 380px drawer fits', async ({ page }) => {
     const errors = collectErrors(page);
     const drawer = await bootDrawer(page, {
-      dataDir: 'D:\\XIN-LOCK-DATA',
+      dataDir: 'D:\\xin-lock-lite-DATA',
       isCustom: true,
-      defaultDataDir: 'D:\\XIN-LOCK-DEFAULT',
-      pickFolderResult: 'D:\\XIN-LOCK-New',
+      defaultDataDir: 'D:\\xin-lock-lite-DEFAULT',
+      pickFolderResult: 'D:\\xin-lock-lite-New',
     });
     await drawer.locator('#btn-change-data').click();
     await expect(page.locator('#change-data-dir-dialog')).toBeVisible();

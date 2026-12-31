@@ -176,7 +176,7 @@ pub struct DataDirInfo {
     pub default_path: String,
     pub custom_unavailable: bool,
     pub custom_path: Option<String>,
- /// 全新环境首次启动（前端据此弹出「选择数据目录」模态）。
+    /// 全新环境首次启动（前端据此弹出「选择数据目录」模态）。
     pub first_run: bool,
 }
 
@@ -262,21 +262,21 @@ fn path_string(path: &Path) -> String {
 }
 
 pub struct AppState {
- /// `Mutex` 以支持首次选择时原地切换（不重启）。
+    /// `Mutex` 以支持首次选择时原地切换（不重启）。
     dir: Mutex<ResolvedDataDir>,
     session: Mutex<Option<Session>>,
     pending_rotation: Mutex<Option<PendingRotation>>,
     /// 数据目录锁句柄：随 AppState 存活，进程退出 / drop 时释放。
     _lock: Mutex<Option<DataDirLock>>,
- /// 串行化 `unlock_password` 的「读 header/guard → 判停用/冷却 → KDF → 写 guard」，
- /// 避免并发错误尝试丢失计数。持有期间不获取 `session` 锁（避免与 reset/restore 死锁）。
+    /// 串行化 `unlock_password` 的「读 header/guard → 判停用/冷却 → KDF → 写 guard」，
+    /// 避免并发错误尝试丢失计数。持有期间不获取 `session` 锁（避免与 reset/restore 死锁）。
     lock_guard_mutex: Mutex<()>,
- /// 串行化整次主密码解锁（预检 → KDF → 记账），避免并发错误尝试在冷却产生前都跑 KDF；
+    /// 串行化整次主密码解锁（预检 → KDF → 记账），避免并发错误尝试在冷却产生前都跑 KDF；
     /// 独立于 session/guard 锁，且始终最先获取，不与 session → lock_guard_mutex 顺序成环。
     unlock_gate: Mutex<()>,
- /// 可注入时钟（epoch ms；测试控制回拨 / 前拨）。
+    /// 可注入时钟（epoch ms；测试控制回拨 / 前拨）。
     clock: Mutex<Box<dyn Fn() -> u64 + Send + Sync>>,
- /// `unlock_password` 实际进入 Argon2id 校验的次数（停用 / 冷却 / 空密码不增加）。
+    /// `unlock_password` 实际进入 Argon2id 校验的次数（停用 / 冷却 / 空密码不增加）。
     kdf_calls: AtomicU64,
 }
 
@@ -370,7 +370,7 @@ impl AppState {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
- /// 共用 guard 判定：停用（已设恢复密钥且 ≥10 次）优先，其次冷却。
+    /// 共用 guard 判定：停用（已设恢复密钥且 ≥10 次）优先，其次冷却。
     fn guard_reject(
         prev: &lock_guard::LockGuard,
         has_recovery: bool,
@@ -388,7 +388,7 @@ impl AppState {
         Ok(())
     }
 
- /// 共用失败记账：`prev` 为持 `lock_guard_mutex` 时读到的最新 guard。
+    /// 共用失败记账：`prev` 为持 `lock_guard_mutex` 时读到的最新 guard。
     /// 写 guard 失败只记 stderr，不阻断按原规则返回错误。
     fn record_guard_failure(
         &self,
@@ -425,7 +425,7 @@ impl AppState {
             .unwrap_or_else(|_| backup_vault_id.to_string())
     }
 
- /// 注入测试时钟（返回 epoch 毫秒的闭包）。
+    /// 注入测试时钟（返回 epoch 毫秒的闭包）。
     pub fn set_clock_for_tests<F>(&self, clock: F)
     where
         F: Fn() -> u64 + Send + Sync + 'static,
@@ -443,12 +443,12 @@ impl AppState {
             .unwrap_or_else(|poisoned| poisoned.into_inner()))()
     }
 
- /// unlock_password 实际进入 KDF 校验的次数（测试断言停用 / 冷却不跑 KDF）。
+    /// unlock_password 实际进入 KDF 校验的次数（测试断言停用 / 冷却不跑 KDF）。
     pub fn kdf_call_count(&self) -> u64 {
         self.kdf_calls.load(Ordering::SeqCst)
     }
 
- /// 清除 guard（删除文件，忽略 NotFound）；失败只在 stderr 记一行，不阻断调用方。
+    /// 清除 guard（删除文件，忽略 NotFound）；失败只在 stderr 记一行，不阻断调用方。
     fn clear_lock_guard_best_effort(&self) {
         let dir = self.dir_snapshot();
         let _serial = self.lock_guard_mutex();
@@ -457,7 +457,7 @@ impl AppState {
         }
     }
 
- /// 读取当前账册的锁屏 guard 状态（不跑 KDF；无账册 / 首次未确认目录 / header 损坏 → 全 0）。
+    /// 读取当前账册的锁屏 guard 状态（不跑 KDF；无账册 / 首次未确认目录 / header 损坏 → 全 0）。
     pub fn get_lock_state(&self) -> LockGuardState {
         let dir = self.dir_snapshot();
         if dir.first_run {
@@ -557,7 +557,7 @@ impl AppState {
     // ---- 账册生命周期 ----
 
     /// 创建账册（generation 初始 1）。目标文件已存在 → `VaultExists`。
-/// KDF 校准与构建在锁外；持 session 锁复核 `exists` 后写盘并安装会话，
+    /// KDF 校准与构建在锁外；持 session 锁复核 `exists` 后写盘并安装会话，
     /// 并发创建最多一个成功，另一个返回 `VaultExists`。
     pub fn create_vault(
         &self,
@@ -611,7 +611,7 @@ impl AppState {
             ));
         }
         self.clear_pending_rotation();
- // 新账册创建成功 → 清除 guard（新 vault_id 从 0 开始）。
+        // 新账册创建成功 → 清除 guard（新 vault_id 从 0 开始）。
         self.clear_lock_guard_best_effort();
         Ok(CreateResult {
             doc,
@@ -620,7 +620,7 @@ impl AppState {
         })
     }
 
- /// 主密码解锁（锁屏防爆破）。
+    /// 主密码解锁（锁屏防爆破）。
     /// 先在 `lock_guard_mutex` 内预检停用 / 冷却 / 空密码（不跑 KDF），随后在锁外执行 Argon2id，
     /// 最后按 session → lock_guard_mutex 的固定顺序复核 guard / 文件版本、记账或安装会话。
     /// 第 10 次（已设恢复密钥）起 `PASSWORD_LOCKED`；冷却中 `TOO_MANY_ATTEMPTS{retryAfterSec}`。
@@ -706,9 +706,9 @@ impl AppState {
         })
     }
 
-/// 调用方持有会话锁（`&mut MutexGuard`）穿过整个「生成 → 写盘 → 切换会话」，
+    /// 调用方持有会话锁（`&mut MutexGuard`）穿过整个「生成 → 写盘 → 切换会话」，
     /// 与 `save_vault` / `restore_backup` / `commit_recovery_rotation` 串行。
-/// KDF 校准参数由调用方在会话锁外解析后传入，本函数只做提交阶段（写盘 / 切换会话）。
+    /// KDF 校准参数由调用方在会话锁外解析后传入，本函数只做提交阶段（写盘 / 切换会话）。
     fn commit_rotation_locked(
         &self,
         session_guard: &mut MutexGuard<'_, Option<Session>>,
@@ -781,16 +781,16 @@ impl AppState {
         if new_password.is_empty() {
             return Err(AppError::InvalidInput("主密码不能为空".to_string()));
         }
-// KDF 校准在会话锁外执行；随后持锁完成校验 / 提交。
+        // KDF 校准在会话锁外执行；随后持锁完成校验 / 提交。
         let (spec, in_range) = self.resolve_kdf(kdf_override)?;
-// 整个轮换持有会话锁，与保存 / 恢复串行。
+        // 整个轮换持有会话锁，与保存 / 恢复串行。
         let mut guard = self.lock_session();
         let parsed = vault::parse_container_owned(self.read_vault_bytes()?)?;
 
         let unlocked = parsed.unlock_recovery(recovery_key)?;
         let result =
             self.commit_rotation_locked(&mut guard, unlocked, new_password, spec, in_range)?;
- // 恢复重置成功 → 清除 guard（新主密码 / 计数从 0 开始）。
+        // 恢复重置成功 → 清除 guard（新主密码 / 计数从 0 开始）。
         self.clear_lock_guard_best_effort();
         Ok(result)
     }
@@ -963,8 +963,8 @@ impl AppState {
         Ok(())
     }
 
- /// 修改主密码（P1，与重新生成恢复密钥合并为同一流程：轮换 DEK + 新恢复密钥）。
- /// 必须处于已解锁会话；复用 guard（停用 / 冷却拒绝、旧密码错计数、成功清除）；
+    /// 修改主密码（P1，与重新生成恢复密钥合并为同一流程：轮换 DEK + 新恢复密钥）。
+    /// 必须处于已解锁会话；复用 guard（停用 / 冷却拒绝、旧密码错计数、成功清除）；
     /// KDF 校准在会话锁外执行，仅提交阶段持 session → guard 锁。
     pub fn change_password(
         &self,
@@ -983,7 +983,7 @@ impl AppState {
             (session.vault_id.clone(), session.generation)
         };
         let (spec, in_range) = self.resolve_kdf(kdf_override)?;
-// 整个校验 / 提交持有会话锁；锁顺序 session → lock_guard_mutex。
+        // 整个校验 / 提交持有会话锁；锁顺序 session → lock_guard_mutex。
         let mut guard = self.lock_session();
         {
             let session = guard.as_ref().ok_or(AppError::Locked)?;
@@ -1073,8 +1073,8 @@ impl AppState {
 
     /// 从备份恢复：按**该备份自己的** header / slots 验凭据并解密 payload，成功后才替换主文件；
     /// 替换前把当前主文件复制一份到 `backups\` 留底。
- /// RV/密码分支复用 guard（停用 / 冷却 / 空密码不跑 KDF / 失败计数），恢复密钥分支不计数；
-/// 成功后不安装会话（清空现有会话），用户须用恢复后的凭据重新解锁；后续 save_vault 返回 `LOCKED`。
+    /// RV/密码分支复用 guard（停用 / 冷却 / 空密码不跑 KDF / 失败计数），恢复密钥分支不计数；
+    /// 成功后不安装会话（清空现有会话），用户须用恢复后的凭据重新解锁；后续 save_vault 返回 `LOCKED`。
     pub fn restore_backup(
         &self,
         backup_name: &str,
@@ -1082,7 +1082,7 @@ impl AppState {
         value: &str,
     ) -> Result<UnlockResult, AppError> {
         self.clear_pending_rotation();
-// 整个恢复流程（读备份 → 验凭据 → 留底 → 原子写主文件 → 清空会话）持有会话锁，
+        // 整个恢复流程（读备份 → 验凭据 → 留底 → 原子写主文件 → 清空会话）持有会话锁，
         // 与 save_vault / change_password / reset_with_recovery / commit_recovery_rotation / 数据目录切换串行。
         let mut guard = self.lock_session();
         let dir = self.dir_snapshot();
@@ -1128,7 +1128,7 @@ impl AppState {
         } else {
             None
         };
-// 写主文件后的 prune 保护本次留底路径（时钟回拨时也不删）。
+        // 写主文件后的 prune 保护本次留底路径（时钟回拨时也不删）。
         storage::write_main_atomic(&dir.path, parsed.container_bytes(), leave_copy.as_deref())?;
         let has_recovery = unlocked.header.has_recovery();
         let generation = unlocked.header.generation;
@@ -1138,10 +1138,10 @@ impl AppState {
             doc,
             dek,
         } = unlocked;
-// 不安装解锁会话；旧会话（若有）一并清除，DEK 随 drop 清零。
+        // 不安装解锁会话；旧会话（若有）一并清除，DEK 随 drop 清零。
         drop(dek);
         *guard = None;
- // 从备份恢复成功 → 清除 guard，计数从 0 开始。
+        // 从备份恢复成功 → 清除 guard，计数从 0 开始。
         self.clear_lock_guard_best_effort();
         Ok(UnlockResult {
             doc,
@@ -1169,7 +1169,7 @@ impl AppState {
         open_directory(&dir.path)
     }
 
- /// 首次选择确认 — 校验 / 建目录（`storage::prepare_first_run_dir`）→ 需要时拿新锁 →
+    /// 首次选择确认 — 校验 / 建目录（`storage::prepare_first_run_dir`）→ 需要时拿新锁 →
     /// 写 / 清指针 → 原地切换 `dir` 与 `_lock`（不重启）。失败不留半成品（状态 / 指针均不变）。
     pub fn confirm_first_run_data_dir(
         &self,
@@ -1189,7 +1189,7 @@ impl AppState {
             match DataDirLock::acquire(&plan.resolved.path) {
                 Ok(lock) => Some(lock),
                 Err(e) => {
-// 拿锁失败时不留下本次新建的目录 / 锁文件。
+                    // 拿锁失败时不留下本次新建的目录 / 锁文件。
                     if !lock_existed_before {
                         let _ = std::fs::remove_file(storage::lock_path(&plan.resolved.path));
                     }
@@ -1203,7 +1203,7 @@ impl AppState {
         if let Err(e) = storage::apply_first_run_pointer(&cur, &plan, pointer_dir) {
             let acquired_new_lock = new_lock.is_some();
             drop(new_lock);
-// 写指针失败时撤销本次新建的锁文件与空目录 / backups 目录。
+            // 写指针失败时撤销本次新建的锁文件与空目录 / backups 目录。
             if acquired_new_lock && !lock_existed_before {
                 let _ = std::fs::remove_file(storage::lock_path(&plan.resolved.path));
             }
@@ -1229,7 +1229,7 @@ impl AppState {
         })
     }
 
-/// 持会话锁执行数据目录切换（与 save / restore / change_password 串行）。
+    /// 持会话锁执行数据目录切换（与 save / restore / change_password 串行）。
     pub fn change_data_dir_locked(
         &self,
         path: &str,
@@ -1240,7 +1240,7 @@ impl AppState {
         storage::change_data_dir_inner(&cur, path, pointer_dir)
     }
 
-/// 持会话锁执行恢复默认目录（与 save / restore / change_password 串行）。
+    /// 持会话锁执行恢复默认目录（与 save / restore / change_password 串行）。
     pub fn reset_data_dir_locked(&self, pointer_dir: &Path) -> Result<DirSwitchOutcome, AppError> {
         let _session_guard = self.lock_session();
         let cur = self.dir_snapshot();
@@ -1257,7 +1257,7 @@ fn sha256_bytes(bytes: &[u8]) -> [u8; 32] {
 }
 
 fn doc_fingerprint(doc: &VaultDoc) -> Result<[u8; 32], AppError> {
-// 临时序列化字节（明文文档）在作用域结束时清零。
+    // 临时序列化字节（明文文档）在作用域结束时清零。
     let bytes = Zeroizing::new(
         serde_json::to_vec(doc).map_err(|e| AppError::Io(format!("序列化账册文档失败：{e}")))?,
     );
@@ -1501,7 +1501,7 @@ pub async fn confirm_first_run_data_dir(
     .await
     .map_err(|e| AppError::Io(format!("后台任务执行失败：{e}")))?;
     let result = result?;
-// 首次选择自定义目录成功后，窗口状态 tracker 改写新目录（默认目录不产生 config.json）。
+    // 首次选择自定义目录成功后，窗口状态 tracker 改写新目录（默认目录不产生 config.json）。
     if let Some(tracker) = app.try_state::<crate::window::WindowStateTracker>() {
         tracker.set_data_dir(app.state::<AppState>().data_dir());
     }
@@ -1518,7 +1518,7 @@ pub async fn change_data_dir(
     let task_app = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let state = task_app.state::<AppState>();
-// 持会话锁与 save / restore / change_password 串行，复制期间无在途写入。
+        // 持会话锁与 save / restore / change_password 串行，复制期间无在途写入。
         state.change_data_dir_locked(&path, &pointer_dir)
     })
     .await
@@ -1529,7 +1529,7 @@ pub async fn change_data_dir(
             mode: "same".to_string(),
         }),
         DirSwitchOutcome::Adopted => {
-// 先返回响应（前端可显示提示），短暂延迟后再重启；失败路径不会走到这里。
+            // 先返回响应（前端可显示提示），短暂延迟后再重启；失败路径不会走到这里。
             schedule_restart(app.clone());
             Ok(DirSwitchResult {
                 mode: "adopted".to_string(),
@@ -1559,7 +1559,7 @@ pub async fn reset_data_dir(app: tauri::AppHandle) -> Result<DirSwitchResult, Ap
     let task_app = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let state = task_app.state::<AppState>();
-// 持会话锁与 save / restore / change_password 串行，复制期间无在途写入。
+        // 持会话锁与 save / restore / change_password 串行，复制期间无在途写入。
         state.reset_data_dir_locked(&pointer_dir)
     })
     .await
@@ -2389,7 +2389,7 @@ mod tests {
                 .unwrap_or(false)
         });
         assert!(has_gen2_backup, "恢复前当前主文件应已留底到 backups");
-// 恢复成功不安装会话（原会话也被清空），直接保存必须 LOCKED 且不覆盖恢复结果
+        // 恢复成功不安装会话（原会话也被清空），直接保存必须 LOCKED 且不覆盖恢复结果
         assert!(
             state.lock_session().is_none(),
             "恢复成功后不得保留 / 安装会话"
@@ -2422,10 +2422,15 @@ mod tests {
                 if b.generation != Some(1) {
                     return None;
                 }
-                let bytes = std::fs::read(storage::backups_dir(&state.data_dir()).join(&b.name)).ok()?;
+                let bytes =
+                    std::fs::read(storage::backups_dir(&state.data_dir()).join(&b.name)).ok()?;
                 let parsed = vault::parse_container(&bytes).ok()?;
                 let u = parsed.unlock_password(b"p1").ok()?;
-                if u.doc == doc_v1 { Some(b.name) } else { None }
+                if u.doc == doc_v1 {
+                    Some(b.name)
+                } else {
+                    None
+                }
             })
             .expect("应仍有含 v1 数据的 gen1 备份");
         let restored2 = state
@@ -2749,7 +2754,7 @@ mod tests {
     #[test]
     fn first_run_init_does_not_create_default_dir_or_lock() {
         let tmp = tempfile::tempdir().unwrap();
-        let default = tmp.path().join("docs").join("xin-lock").join("data");
+        let default = tmp.path().join("docs").join("xin-lock-lite").join("data");
         let state = AppState::init(first_run_resolved(&default)).unwrap();
         // first_run：不创建默认目录、不拿锁
         assert!(!default.exists());
@@ -2791,8 +2796,8 @@ mod tests {
     #[test]
     fn confirm_first_run_default_switches_state_and_acquires_lock() {
         let tmp = tempfile::tempdir().unwrap();
-        let default = tmp.path().join("docs").join("xin-lock").join("data");
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let default = tmp.path().join("docs").join("xin-lock-lite").join("data");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let state = AppState::init(first_run_resolved(&default)).unwrap();
 
         let res = state.confirm_first_run_data_dir(None, &ptr).unwrap();
@@ -2824,8 +2829,8 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
 
         // custom：新 ResolvedDataDir first_run=true → 自定义目录、写指针、拿锁、dir.path 更新
-        let default2 = tmp.path().join("docs2").join("xin-lock").join("data");
-        let ptr2 = tmp.path().join("roaming2").join("XIN-LOCK");
+        let default2 = tmp.path().join("docs2").join("xin-lock-lite").join("data");
+        let ptr2 = tmp.path().join("roaming2").join("xin-lock-lite");
         let target = tmp.path().join("custom-data");
         let state2 = AppState::init(first_run_resolved(&default2)).unwrap();
         let res = state2
@@ -2847,8 +2852,8 @@ mod tests {
         assert!(storage::lock_path(&target).is_file());
 
         // adopted：目标已有有效账册→ mode adopted，状态切到目标，不创建 backups
-        let default3 = tmp.path().join("docs3").join("xin-lock").join("data");
-        let ptr3 = tmp.path().join("roaming3").join("XIN-LOCK");
+        let default3 = tmp.path().join("docs3").join("xin-lock-lite").join("data");
+        let ptr3 = tmp.path().join("roaming3").join("xin-lock-lite");
         let target3 = tmp.path().join("adopted");
         std::fs::create_dir_all(&target3).unwrap();
         let adopted_vault = vault::build_vault(
@@ -2887,8 +2892,8 @@ mod tests {
     #[test]
     fn confirm_first_run_failure_keeps_state_and_pointer() {
         let tmp = tempfile::tempdir().unwrap();
-        let default = tmp.path().join("docs").join("xin-lock").join("data");
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let default = tmp.path().join("docs").join("xin-lock-lite").join("data");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let state = AppState::init(first_run_resolved(&default)).unwrap();
 
         // 相对路径 → 失败，状态与指针均不变
@@ -2915,7 +2920,7 @@ mod tests {
         assert!(state.get_data_dir_info().first_run);
         assert_eq!(state.data_dir(), default);
         assert!(state._lock.lock().unwrap().is_none());
-// 失败路径清理本次新建的目标目录与锁文件，然后新目标可再次被获取
+        // 失败路径清理本次新建的目标目录与锁文件，然后新目标可再次被获取
         assert!(!target.exists(), "失败路径必须清理本次新建的目标目录");
         assert!(!storage::lock_path(&target).exists());
         let can_lock = DataDirLock::acquire(&target);
@@ -3312,7 +3317,7 @@ mod tests {
             AppError::RecoveryKeyIncorrect
         );
 
- // 磁盘主文件在 prepare 后被外部改写（会话不变）：sha256 不匹配 → ROTATION_INVALID
+        // 磁盘主文件在 prepare 后被外部改写（会话不变）：sha256 不匹配 → ROTATION_INVALID
         let (_tmp, state, old_rec) = state_with_vault();
         let before = std::fs::read(storage::vault_path(&state.data_dir())).unwrap();
         let prepared = state.regenerate_recovery_key("pw", fast()).unwrap();
@@ -3331,7 +3336,7 @@ mod tests {
                 .unwrap_err(),
             AppError::RotationNotFound
         );
- // 主文件仍为外部改写后的版本（commit 未写入 pending 字节）；还原后旧密钥仍有效
+        // 主文件仍为外部改写后的版本（commit 未写入 pending 字节）；还原后旧密钥仍有效
         std::fs::write(storage::vault_path(&state.data_dir()), &before).unwrap();
         assert!(state.unlock_recovery(&old_rec).is_ok());
         assert_eq!(
@@ -3424,7 +3429,7 @@ mod tests {
         assert_eq!(v["kdf"]["alg"], "argon2id");
     }
 
-// ---- 并发 / 竞态 ----
+    // ---- 并发 / 竞态 ----
 
     /// 校验会话与主文件一致：header vault_id/generation 与会话一致，主文件 payload 用会话 DEK 解出等于会话文档。
     fn assert_state_coherent(state: &AppState) {
@@ -3495,7 +3500,7 @@ mod tests {
         let r1 = h1.join().unwrap();
         let r2 = h2.join().unwrap();
         assert!(r1.is_ok(), "restore 应成功：{:?}", r1.as_ref().err());
-// 恢复与保存串行；若恢复先拿到锁，随后 save_vault 必须返回 LOCKED；
+        // 恢复与保存串行；若恢复先拿到锁，随后 save_vault 必须返回 LOCKED；
         // 若保存先完成，restore 随后覆盖主文件并清空会话。
         match &r2 {
             Ok(_) => {}
@@ -3604,7 +3609,7 @@ mod tests {
         assert_eq!(unlocked.doc, expected, "恢复重置期间保存的编辑不得丢失");
     }
 
- // ---- result structs redact sensitive fields in Debug ----
+    // ---- result structs redact sensitive fields in Debug ----
 
     #[test]
     fn result_debug_redacts_doc_and_recovery_key_rv12c() {
@@ -3651,7 +3656,7 @@ mod tests {
         );
     }
 
- // ---- reject create/unlock before the first-run data directory is confirmed ----
+    // ---- reject create/unlock before the first-run data directory is confirmed ----
 
     #[test]
     fn first_run_unconfirmed_blocks_create_and_unlock_rv12d() {
@@ -3682,7 +3687,7 @@ mod tests {
 
         // 确认自定义目录后可正常创建 / 解锁；默认目录仍不被创建
         let custom = tmp.path().join("custom");
-        let ptr = tmp.path().join("roaming").join("XIN-LOCK");
+        let ptr = tmp.path().join("roaming").join("xin-lock-lite");
         let res = state
             .confirm_first_run_data_dir(Some(&custom.to_string_lossy()), &ptr)
             .unwrap();
