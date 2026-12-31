@@ -60,6 +60,57 @@ export const FORMATS: FormatDef[] = [
 export const FORMAT_NAMES: Record<MarkKind, string> = { b: '加粗', i: '斜体', s: '删除线' };
 export const MARK_KEYS: MarkKind[] = ['b', 'i', 's'];
 
+export type QuickCommand =
+  | { id: string; kind: 'token'; token: TokenDef }
+  | { id: string; kind: 'template'; template: TemplateDef }
+  | { id: string; kind: 'format'; format: FormatDef };
+
+/** 快捷输入栏默认命令顺序：文本 token → 模版 → 格式按钮。 */
+export const DEFAULT_QUICK_ORDER: readonly string[] = [
+  ...DEFAULT_TOKENS.map((t) => `token:${t.id}`),
+  ...TEMPLATES.map((t) => `tpl:${t.id}`),
+  ...FORMATS.map((f) => `fmt:${f.k}`),
+];
+
+/** 保留已知命令、去重，并按默认顺序补齐缺失项；非法输入回退默认顺序。 */
+export function normalizeQuickOrder(raw: unknown): string[] {
+  const defaults = [...DEFAULT_QUICK_ORDER];
+  if (!Array.isArray(raw)) return defaults;
+  const valid = new Set(DEFAULT_QUICK_ORDER);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string' && valid.has(item) && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+    }
+  }
+  for (const id of DEFAULT_QUICK_ORDER) {
+    if (!seen.has(id)) out.push(id);
+  }
+  return out;
+}
+
+export function quickCommands(order: readonly string[] = DEFAULT_QUICK_ORDER): QuickCommand[] {
+  const out: QuickCommand[] = [];
+  for (const id of normalizeQuickOrder(order)) {
+    const sep = id.indexOf(':');
+    const kind = id.slice(0, sep);
+    const key = id.slice(sep + 1);
+    if (kind === 'token') {
+      const token = DEFAULT_TOKENS.find((t) => t.id === key);
+      if (token) out.push({ id, kind: 'token', token });
+    } else if (kind === 'tpl') {
+      const template = TEMPLATES.find((t) => t.id === key);
+      if (template) out.push({ id, kind: 'template', template });
+    } else if (kind === 'fmt') {
+      const format = FORMATS.find((f) => f.k === key);
+      if (format) out.push({ id, kind: 'format', format });
+    }
+  }
+  return out;
+}
+
 export function ymd(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -113,38 +164,46 @@ export type SlashItem =
   | { type: 'tpl'; id: string; name: string; hint: string; kw: string; icon: string }
   | { type: 'fmt'; k: MarkKind; name: string; hint: string; kw: string; icon: string };
 
-/** `/` 菜单命令源顺序：文字项 → 模版 → 格式（slashItems） */
-export function slashItems(): SlashItem[] {
-  const toks: SlashItem[] = allTokens().map((t) => ({
-    type: 'tok',
-    id: t.id,
-    name: t.name,
-    hint: t.action ? tokenHint(t, true) : tokenHint(t, false),
-    kw: t.kw,
-    icon: tokenIcon(t),
-  }));
-  const tpls: SlashItem[] = TEMPLATES.map((t) => ({
-    type: 'tpl',
-    id: t.id,
-    name: t.name,
-    hint: '5 行模版',
-    kw: t.kw,
-    icon: t.icon,
-  }));
-  const fmts: SlashItem[] = FORMATS.map((f) => ({
-    type: 'fmt',
-    k: f.k,
-    name: f.name,
-    hint: '整行格式',
-    kw: f.kw,
-    icon: f.ico,
-  }));
-  return [...toks, ...tpls, ...fmts];
+/** `/` 菜单命令源顺序：与快捷输入栏共用最新排序（slashItems） */
+export function slashItems(order: readonly string[] = DEFAULT_QUICK_ORDER): SlashItem[] {
+  return quickCommands(order).map((item): SlashItem => {
+    if (item.kind === 'token') {
+      const t = item.token;
+      return {
+        type: 'tok',
+        id: t.id,
+        name: t.name,
+        hint: t.action ? tokenHint(t, true) : tokenHint(t, false),
+        kw: t.kw,
+        icon: tokenIcon(t),
+      };
+    }
+    if (item.kind === 'template') {
+      const t = item.template;
+      return {
+        type: 'tpl',
+        id: t.id,
+        name: t.name,
+        hint: '5 行模版',
+        kw: t.kw,
+        icon: t.icon,
+      };
+    }
+    const f = item.format;
+    return {
+      type: 'fmt',
+      k: f.k,
+      name: f.name,
+      hint: '整行格式',
+      kw: f.kw,
+      icon: f.ico,
+    };
+  });
 }
 
 /** 名称子串 或 别名（拼音首字母 / 英文）前缀（filterSlash） */
-export function filterSlash(query: string): SlashItem[] {
-  const list = slashItems();
+export function filterSlash(query: string, order: readonly string[] = DEFAULT_QUICK_ORDER): SlashItem[] {
+  const list = slashItems(order);
   if (!query) return list;
   const q = query.toLowerCase();
   return list.filter((it) => {

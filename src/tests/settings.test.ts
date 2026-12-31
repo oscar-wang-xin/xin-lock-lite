@@ -18,6 +18,7 @@ import {
   stepFontSize,
   applyConfigToDom,
 } from '../src/features/settings/index.ts';
+import { DEFAULT_QUICK_ORDER } from '../src/editor/commands.ts';
 
 describe('calcLh (Math.round(size * leading * 2) / 2)', () => {
   it('default 14.5 × 2.05 → 29.5px', () => {
@@ -99,17 +100,20 @@ describe('defaults and normalization', () => {
       autoLock: 5,
       lineNumbers: false,
       showQuickbar: true,
+      quickOrder: [...DEFAULT_QUICK_ORDER],
       shortcuts: defaultShortcuts,
     });
     expect('customQuick' in DEFAULT_CONFIG).toBe(false);
     expect(DEFAULT_CONFIG.window).toBeUndefined();
   });
 
-  it('cloneConfig deep-clones shortcuts / window', () => {
+  it('cloneConfig deep-clones shortcuts / quickOrder / window', () => {
     const c = cloneConfig({ ...DEFAULT_CONFIG, window: { width: 1280, height: 860 } });
     c.shortcuts.search = 'Ctrl+K';
+    c.quickOrder.reverse();
     c.window!.width = 1;
     expect(DEFAULT_CONFIG.shortcuts.search).toBe('Ctrl+F');
+    expect(DEFAULT_CONFIG.quickOrder).toEqual([...DEFAULT_QUICK_ORDER]);
     expect(DEFAULT_CONFIG.window).toBeUndefined();
   });
 
@@ -126,6 +130,7 @@ describe('defaults and normalization', () => {
       autoLock: 7,
       lineNumbers: 1,
       showQuickbar: false,
+      quickOrder: ['fmt:b', 'unknown', 'fmt:b', 'token:date'],
       shortcuts: { search: '', bold: 'Alt+B' },
       window: { width: 1280, height: 860, x: 10, y: 20, maximized: true },
     });
@@ -141,6 +146,8 @@ describe('defaults and normalization', () => {
     expect('undoSteps' in n).toBe(false);
     expect(n.lineNumbers).toBe(true);
     expect(n.showQuickbar).toBe(false);
+    expect(n.quickOrder.slice(0, 2)).toEqual(['fmt:b', 'token:date']);
+    expect(n.quickOrder).toHaveLength(DEFAULT_QUICK_ORDER.length);
     expect(n.shortcuts.search).toBe('Ctrl+F');
     expect(n.shortcuts.bold).toBe('Alt+B');
     expect(n.window).toEqual({ width: 1280, height: 860, x: 10, y: 20, maximized: true });

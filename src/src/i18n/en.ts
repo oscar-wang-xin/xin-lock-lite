@@ -70,6 +70,7 @@ export const en: Record<string, string> = {
   "增大字号": "Increase font size",
   "快捷命令": "Quick commands",
   "快捷输入栏": "Quick input bar",
+  "拖动可调整顺序": "Drag to reorder",
   "无法打开账册": "Cannot open notebook",
   "本行快捷输入": "Quick input for this line",
   "标签页": "Tabs",

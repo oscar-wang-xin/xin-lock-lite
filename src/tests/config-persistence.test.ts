@@ -214,6 +214,22 @@ describe('W5 config persistence (debounced, coalesced, serialized set_config)', 
     expect(spy.mock.calls[0][0].shortcuts.italic).toBe('Alt+I');
     expect(b.state.config.shortcuts.italic).toBe('Alt+I');
   });
+
+  it('persists reordered quick commands while unlocked', async () => {
+    vi.useFakeTimers();
+    const b = resetMockBridge(seed());
+    const spy = vi.spyOn(b, 'set_config');
+    markConfigLoaded();
+    startConfigPersistence();
+    appConfigStore.setConfig({ quickOrder: ['token:divider', 'fmt:b', 'token:newline'] });
+    await vi.advanceTimersByTimeAsync(CONFIG_SAVE_DELAY_MS);
+    await flushPromises();
+    expect(spy).toHaveBeenCalledTimes(1);
+    const payload = spy.mock.calls[0][0];
+    expect(payload.quickOrder.slice(0, 3)).toEqual(['token:divider', 'fmt:b', 'token:newline']);
+    expect(payload.quickOrder).toHaveLength(DEFAULT_CONFIG.quickOrder.length);
+    expect(b.state.config.quickOrder).toEqual(payload.quickOrder);
+  });
 });
 
 /* ============================ reset defaults ============================ */
@@ -237,6 +253,7 @@ describe('W5 resetConfigToDefaults', () => {
       autoLock: 30,
       lineNumbers: true,
       showQuickbar: false,
+      quickOrder: ['fmt:b', 'token:date'],
       shortcuts: { ...DEFAULT_SHORTCUTS, bold: 'Alt+B' },
       window: win,
     });
@@ -263,6 +280,7 @@ describe('W5 resetConfigToDefaults', () => {
     expect('undoSteps' in cfg).toBe(false);
     expect(cfg.lineNumbers).toBe(false);
     expect(cfg.showQuickbar).toBe(true);
+    expect(cfg.quickOrder).toEqual(DEFAULT_CONFIG.quickOrder);
     expect(cfg.shortcuts).toEqual(DEFAULT_SHORTCUTS);
     expect(cfg.window).toEqual(win);
     expect('customQuick' in cfg).toBe(false);
@@ -276,6 +294,7 @@ describe('W5 resetConfigToDefaults', () => {
     expect('window' in payload).toBe(false);
     expect(payload.theme).toBe('xuan');
     expect(payload.lang).toBe('en');
+    expect(payload.quickOrder).toEqual(DEFAULT_CONFIG.quickOrder);
     // Mock backend keeps its on-disk window geometry when payload has no window.
     expect(b.state.config.window).toEqual(win);
     expect(b.state.config.theme).toBe('xuan');
@@ -640,7 +659,7 @@ describe('W5 SettingsDrawer shell', () => {
     // About: name and version only.
     const text = wrapper.find('#drawer').text();
     expect(wrapper.find('.about-name').text()).toContain('xin-lock-lite · 鑫锁.lite');
-    expect(wrapper.find('.about-ver').text()).toBe('v0.1.1');
+    expect(wrapper.find('.about-ver').text()).toBe('v0.1.2');
     expect(wrapper.find('.about-mail').exists()).toBe(false);
     expect(text).not.toContain('技术栈');
     expect(text).not.toContain('未加密原型');

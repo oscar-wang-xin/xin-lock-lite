@@ -104,7 +104,7 @@ describe('tDynamic()', () => {
     expect(tDynamic('本页匹配 3 处')).toBe('3 matches on this page');
     expect(tDynamic('删除标签页 记事本 1')).toBe('Delete tab 记事本 1');
     expect(tDynamic('记事本 1（双击改名 · 右键更多）')).toBe('记事本 1 (double-click to rename · right-click for more)');
-    expect(tDynamic('插入 日期')).toBe('Insert 日期');
+    expect(tDynamic('插入 日期')).toBe('Insert Date');
     const stats = tDynamic('本页密码统计：密码 2，字母+数字+符号 1，字母+数字 1');
     expect(stats).toBe(`Password stats on this page: 2, ${en['字母+数字+符号']} 1, ${en['字母+数字']} 1`);
   });

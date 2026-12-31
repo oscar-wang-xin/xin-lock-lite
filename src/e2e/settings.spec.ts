@@ -528,7 +528,7 @@ test.describe('data & backups, about', () => {
     await page.locator('.about').scrollIntoViewIfNeeded();
     await expect(page.locator('.about-name')).toContainText('xin-lock-lite · 鑫锁.lite');
     await expect(page.locator('.about-name')).toContainText('·');
-    await expect(page.locator('.about-ver')).toHaveText('v0.1.1');
+    await expect(page.locator('.about-ver')).toHaveText('v0.1.2');
     const drawerText = await page.locator('#drawer').innerText();
     expect(drawerText).not.toContain('技术栈');
     expect(drawerText).not.toContain('原型');

@@ -130,9 +130,11 @@
 .quick-label{font-size:10.5px;letter-spacing:.1em;color:var(--faint);margin-right:2px;user-select:none}
 .quickbtn{
   height:24px;padding:0 8px;border:1px solid transparent;border-radius:4px;background:transparent;
-  color:var(--muted);font:500 11.5px/1 var(--ff-sans);letter-spacing:.02em;cursor:pointer;
+  color:var(--muted);font:500 11.5px/1 var(--ff-sans);letter-spacing:.02em;cursor:grab;
+  user-select:none;touch-action:none;
 }
 .quickbtn:hover{color:var(--seal-deep);border-color:var(--line);background:var(--paper2)}
+.quickbtn.dragging{cursor:grabbing;opacity:.55;border-color:var(--seal);border-style:dashed;background:var(--paper2)}
 .qsep{width:1px;height:14px;background:var(--line);margin:0 3px;flex:none}
 .quickbtn .q-ico{display:inline-block;width:11px;margin-right:3px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:11.5px}
 .quickbtn[data-fmt="i"] .q-ico{font-style:italic;font-weight:600}

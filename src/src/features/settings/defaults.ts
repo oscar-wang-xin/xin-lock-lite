@@ -1,4 +1,5 @@
 import { THEMES } from '../../themes/themes.ts';
+import { DEFAULT_QUICK_ORDER, normalizeQuickOrder } from '../../editor/commands.ts';
 import { normalizeFontValue } from './fonts.ts';
 import {
   AUTO_LOCK_DEFAULT,
@@ -33,6 +34,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   autoLock: AUTO_LOCK_DEFAULT,
   lineNumbers: false,
   showQuickbar: true,
+  quickOrder: [...DEFAULT_QUICK_ORDER],
   shortcuts: { ...DEFAULT_SHORTCUTS },
 };
 
@@ -50,6 +52,7 @@ export function cloneShortcuts(s: Partial<ShortcutMap> | undefined): ShortcutMap
 export function cloneConfig(c: AppConfig): AppConfig {
   const out: AppConfig = {
     ...c,
+    quickOrder: [...(c.quickOrder ?? DEFAULT_QUICK_ORDER)],
     shortcuts: { ...c.shortcuts },
   };
   if (c.window) out.window = { ...c.window };
@@ -104,6 +107,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
     autoLock,
     lineNumbers: !!r.lineNumbers,
     showQuickbar: r.showQuickbar !== false,
+    quickOrder: normalizeQuickOrder(r.quickOrder),
     shortcuts: cloneShortcuts(isRecord(r.shortcuts) ? (r.shortcuts as Partial<ShortcutMap>) : undefined),
   };
   const win = normalizeWindow(r.window);

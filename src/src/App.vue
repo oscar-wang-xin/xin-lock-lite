@@ -544,6 +544,7 @@ void lockNote;
           :rule="config.rule"
           :line-numbers="config.lineNumbers"
           :show-quickbar="config.showQuickbar"
+          :quick-order="config.quickOrder"
         />
         <StatusBar
           :hints="statusHints"

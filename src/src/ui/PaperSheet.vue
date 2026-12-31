@@ -19,6 +19,7 @@ const props = defineProps<{
   rule: RuleStyle;
   lineNumbers: boolean;
   showQuickbar: boolean;
+  quickOrder: string[];
 }>();
 
 
@@ -42,6 +43,7 @@ onMounted(() => {
       getLang: () => appConfigStore.config.lang,
       getToday: () => new Date(),
       translate: (raw) => tDynamic(raw),
+      getQuickOrder: () => appConfigStore.config.quickOrder,
     },
     getActiveModelLines(),
   );
@@ -56,11 +58,16 @@ onMounted(() => {
     () => props.lineNumbers,
     (v) => ed?.setLineNumbers(v),
   );
+  stopQuick = watch(
+    () => props.quickOrder,
+    () => ed?.refreshQuickOrder(),
+  );
 });
 
 onBeforeUnmount(() => {
   stopLang?.();
   stopLines?.();
+  stopQuick?.();
   if (ed) {
     detachEditor(ed);
     ed.destroy();
@@ -97,6 +104,13 @@ function onCollapse(): void {
   scheduleConfigSave();
   showToast(tDynamic('已收起快捷输入栏 · 点行首 + 或输入 / 仍可呼出；在「配置」里可重新显示'));
 }
+
+function onReorder(order: string[]): void {
+  const current = appConfigStore.config.quickOrder;
+  if (current.length === order.length && current.every((id, i) => id === order[i])) return;
+  appConfigStore.setConfig({ quickOrder: order });
+  scheduleConfigSave();
+}
 </script>
 
 <template>
@@ -106,9 +120,11 @@ function onCollapse(): void {
       <div ref="hostEl" class="editor-host" :aria-label="t('记事本')"></div>
       <QuickBar
         v-if="showQuickbar"
+        :order="quickOrder"
         @token="onToken"
         @template="onTemplate"
         @format="onFormat"
+        @reorder="onReorder"
         @collapse="onCollapse"
       />
     </div>

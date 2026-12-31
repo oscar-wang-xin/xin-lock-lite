@@ -32,12 +32,14 @@ import {
 } from '@codemirror/view';
 import {
   DATE_LINE_RE,
+  DEFAULT_QUICK_ORDER,
   FORMAT_NAMES,
   TEMPLATES,
   allTokens,
   filterSlash,
   matchSlash,
   parseTag,
+  quickCommands,
   templateLines,
   tokenHint,
   tokenIcon,
@@ -80,6 +82,8 @@ export interface EditorCallbacks {
   getToday(): Date;
   /** Product i18n: translate a zh source string (menus / aria / toast) to the current UI language. */
   translate?(raw: string): string;
+  /** Latest quick-command order shared by the toolbar and both command menus. */
+  getQuickOrder?(): readonly string[];
 }
 
 interface UiState {
@@ -286,6 +290,7 @@ export class XinEditor {
   private typingTimer: ReturnType<typeof setTimeout> | null = null;
   private slash: SlashState | null = null;
   private plus: PlusState | null = null;
+  private plusBtn: HTMLElement | null = null;
   private lastLineIndex = 0;
  /** 是否已操作过某一行（决定 insertDividerQuick 有无目标行；刚解锁为 false） */
   private lineTouched = false;
@@ -1253,7 +1258,7 @@ export class XinEditor {
       this.closeSlash();
       return;
     }
-    const items = filterSlash(m.query);
+    const items = filterSlash(m.query, this.quickOrder());
     const same = this.slash && this.slash.lineIndex === lineIdx && this.slash.start === m.start;
     const idx = same ? Math.min(this.slash!.idx, Math.max(0, items.length - 1)) : 0;
     this.slash = { lineIndex: lineIdx, start: m.start, query: m.query, items, idx: Math.max(0, idx) };
@@ -1390,11 +1395,27 @@ export class XinEditor {
     this.toast(all ? `已取消${item.name}` : `已${item.name}整行`);
   }
 
+  private quickOrder(): readonly string[] {
+    return this.callbacks.getQuickOrder?.() ?? DEFAULT_QUICK_ORDER;
+  }
+
+  /** Re-render open command menus after the toolbar order changes. */
+  refreshQuickOrder(): void {
+    if (this.plus && this.plusBtn) {
+      this.openPlusMenu(this.plusBtn, this.plus.lineIndex);
+      return;
+    }
+    if (!this.slash) return;
+    const items = filterSlash(this.slash.query, this.quickOrder());
+    const idx = Math.min(this.slash.idx, Math.max(0, items.length - 1));
+    this.slash = { ...this.slash, items, idx: Math.max(0, idx) };
+    this.renderSlashMenu();
+  }
+
   private openPlusMenu(btn: HTMLElement, lineIndex: number): void {
     this.closeSlash();
     this.plus = { lineIndex };
-    const clickSel = this.slash;
-    void clickSel;
+    this.plusBtn = btn;
     const el = this.plusEl;
     el.innerHTML = '';
     const addHeader = (text: string) => {
@@ -1427,20 +1448,25 @@ export class XinEditor {
       b.append(qi, qn, qh);
       el.appendChild(b);
     };
-    addHeader(this.tr('快捷输入'));
-    const tokens = allTokens();
-    for (const t of tokens) {
-      const hintRaw = t.action ? tokenHint(t, true) : t.insert === 'date' ? '今天' : (t.insert ?? '');
-      addItem('tok', t.id, tokenIcon(t), this.tr(t.name), this.tr(hintRaw));
-    }
-    addSep();
-    addHeader(this.tr('快捷模版'));
-    for (const t of TEMPLATES) addItem('tpl', t.id, t.icon, this.callbacks.getLang() === 'en' ? t.en : t.name, this.tr('5 行模版'));
-    addSep();
-    addHeader(this.tr('整行格式'));
-    for (const k of ['b', 'i', 's'] as MarkKind[]) {
-      const names: Record<MarkKind, string> = { b: '加粗', i: '斜体', s: '删除线' };
-      addItem('fmt', k, k.toUpperCase(), this.tr(names[k]), this.tr('整行'), k === 'i' ? ' qi-i' : '');
+    const headers = { token: '快捷输入', template: '快捷模版', format: '整行格式' } as const;
+    let lastKind: keyof typeof headers | null = null;
+    for (const item of quickCommands(this.quickOrder())) {
+      if (item.kind !== lastKind) {
+        if (lastKind) addSep();
+        addHeader(this.tr(headers[item.kind]));
+        lastKind = item.kind;
+      }
+      if (item.kind === 'token') {
+        const t = item.token;
+        const hintRaw = t.action ? tokenHint(t, true) : t.insert === 'date' ? '今天' : (t.insert ?? '');
+        addItem('tok', t.id, tokenIcon(t), this.tr(t.name), this.tr(hintRaw));
+      } else if (item.kind === 'template') {
+        const t = item.template;
+        addItem('tpl', t.id, t.icon, this.callbacks.getLang() === 'en' ? t.en : t.name, this.tr('5 行模版'));
+      } else {
+        const f = item.format;
+        addItem('fmt', f.k, f.ico, this.tr(f.name), this.tr('整行'), f.k === 'i' ? ' qi-i' : '');
+      }
     }
     el.hidden = false;
     const r = btn.getBoundingClientRect();
@@ -1450,6 +1476,7 @@ export class XinEditor {
   closePlusMenu(): void {
     if (!this.plus) return;
     this.plus = null;
+    this.plusBtn = null;
     this.plusEl.hidden = true;
     this.plusEl.innerHTML = '';
   }

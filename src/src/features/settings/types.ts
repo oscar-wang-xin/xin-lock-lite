@@ -17,7 +17,7 @@ export interface ShortcutMap {
   lock: string;
 }
 
-/** Window geometry/position persisted in config (Tauri window state; optional in ). */
+/** Window geometry/position persisted in config (managed by Tauri window state). */
 export interface WindowState {
   width: number;
   height: number;
@@ -31,11 +31,10 @@ export interface WindowState {
  *
  * Config keys and defaults:
  *   theme, tone, lang, leading, font, size, ink, rule, autoLock,
- *   lineNumbers, showQuickbar, shortcuts (+ window for Tauri window state).
+ *   lineNumbers, showQuickbar, quickOrder, shortcuts (+ window for Tauri window state).
  *
  * `size` is the body font size (px); `autoLock` is the idle timeout (minutes).
- * `customQuick` lives in the encrypted VaultDoc (`VaultDoc.customQuick`) and is
- * never written to config.json.
+ * Legacy custom quick items live in the encrypted VaultDoc, never in config.json.
  */
 export interface AppConfig {
   theme: ThemeId;
@@ -52,6 +51,8 @@ export interface AppConfig {
   autoLock: AutoLockMin;
   lineNumbers: boolean;
   showQuickbar: boolean;
+  /** 快捷输入栏命令顺序（如 token:date、tpl:ai、fmt:b）。 */
+  quickOrder: string[];
   shortcuts: ShortcutMap;
   window?: WindowState;
 }

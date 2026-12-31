@@ -410,6 +410,52 @@ test.describe('W2 编辑器 · 菜单 / 快捷输入 / 自定义', () => {
     await expect(page.locator('.quickbar')).toBeVisible();
 
   });
+
+  test('快捷输入栏：拖动命令可自主排序并写回配置，不误触插入', async ({ page }) => {
+    await resetEmpty(page);
+    const byId = (id: string) => page.locator(`.quickbtn[data-quick-id="${id}"]`);
+    const source = await byId('token:divider').boundingBox();
+    const target = await byId('token:newline').boundingBox();
+    expect(source).not.toBeNull();
+    expect(target).not.toBeNull();
+    if (!source || !target) return;
+
+    await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + 2, target.y + target.height / 2, { steps: 10 });
+    await page.mouse.up();
+
+    expect(await page.locator('.quickbtn[data-tok]').evaluateAll((els) => els.map((el) => el.getAttribute('data-tok')))).toEqual([
+      'divider', 'newline', 'date', 'url', 'user', 'pwd', 'note',
+    ]);
+    expect(await page.locator('.quickbtn[data-tpl]').evaluateAll((els) => els.map((el) => el.getAttribute('data-tpl')))).toEqual(['ai']);
+    expect(await page.locator('.quickbtn[data-fmt]').evaluateAll((els) => els.map((el) => el.getAttribute('data-fmt')))).toEqual(['b', 'i', 's']);
+    const s = await state(page);
+    expect(s.lines.map((l: any) => l.text)).toEqual(['']);
+    const order = await page.evaluate(() => (window as any).__xinlock_lite.getConfig().quickOrder);
+    expect(order[0]).toBe('token:divider');
+    expect(order).toHaveLength(11);
+    const expected = ['分隔线', '新行', '日期', '网址：', '账号：', '密码：', '备注：', 'AI 配置', '加粗', '斜体', '删除线'];
+    // / 命令菜单同步最新顺序
+    await page.locator('.cm-content').click();
+    await page.keyboard.type('/');
+    await expect(page.locator('#slash-menu')).toBeVisible();
+    expect(await menuItems(page, '#slash-menu')).toEqual(expected);
+    await page.keyboard.press('Escape');
+    await setLines(page, [tl('')]);
+    // 行首 + 菜单也同步最新顺序
+    await blurEditor(page);
+    await page.locator('.cm-line').first().hover();
+    await page.locator('.cm-plus').first().click();
+    await expect(page.locator('#plus-menu')).toBeVisible();
+    expect(await menuItems(page, '#plus-menu')).toEqual(expected);
+    await page.keyboard.press('Escape');
+
+    // 拖动结束后普通点击仍然可用
+    await byId('token:date').click();
+    await sleep(page, 60);
+    expect((await state(page)).lines[0].text).toBe(`${todayYmd()} `);
+  });
 });
 
 test.describe('W2 编辑器 · 装饰 / 剪贴板 / 分隔线', () => {

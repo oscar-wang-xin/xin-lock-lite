@@ -17,6 +17,19 @@ pub const FONT_IDS: [&str; 10] = [
 pub const LEADING_OPTIONS: [f64; 3] = [1.65, 2.05, 2.45];
 pub const RULE_OPTIONS: [&str; 3] = ["none", "dashed", "solid"];
 pub const AUTO_LOCK_OPTIONS: [u32; 5] = [0, 1, 5, 15, 30];
+pub const QUICK_ORDER_IDS: [&str; 11] = [
+    "token:newline",
+    "token:date",
+    "token:url",
+    "token:user",
+    "token:pwd",
+    "token:note",
+    "token:divider",
+    "tpl:ai",
+    "fmt:b",
+    "fmt:i",
+    "fmt:s",
+];
 pub const SIZE_MIN: f64 = 12.5;
 pub const SIZE_MAX: f64 = 18.5;
 pub const SIZE_DEFAULT: f64 = 14.5;
@@ -94,6 +107,7 @@ pub struct Config {
     pub auto_lock: u32,
     pub line_numbers: bool,
     pub show_quickbar: bool,
+    pub quick_order: Vec<String>,
     pub shortcuts: Shortcuts,
     pub window: WindowConfig,
 }
@@ -112,6 +126,7 @@ impl Default for Config {
             auto_lock: 5,
             line_numbers: false,
             show_quickbar: true,
+            quick_order: QUICK_ORDER_IDS.iter().map(|id| (*id).into()).collect(),
             shortcuts: Shortcuts::default(),
             window: WindowConfig::default(),
         }
@@ -150,6 +165,18 @@ impl Config {
         if !AUTO_LOCK_OPTIONS.contains(&self.auto_lock) {
             self.auto_lock = 5;
         }
+        let mut quick_order: Vec<String> = Vec::with_capacity(QUICK_ORDER_IDS.len());
+        for id in &self.quick_order {
+            if QUICK_ORDER_IDS.contains(&id.as_str()) && !quick_order.iter().any(|v| v == id) {
+                quick_order.push(id.clone());
+            }
+        }
+        for id in QUICK_ORDER_IDS {
+            if !quick_order.iter().any(|v| v == id) {
+                quick_order.push(id.into());
+            }
+        }
+        self.quick_order = quick_order;
         // 快捷键：空串回退默认；其余保留用户自定义
         let defaults = Shortcuts::default();
         let pairs: [(&mut String, String); 8] = [
@@ -372,6 +399,11 @@ mod tests {
             auto_lock: 15,
             line_numbers: true,
             show_quickbar: false,
+            quick_order: {
+                let mut q = Config::default().quick_order;
+                q.swap(0, 4);
+                q
+            },
             shortcuts: Shortcuts {
                 lock: "Ctrl+Alt+L".into(),
                 ..Shortcuts::default()
@@ -406,12 +438,14 @@ mod tests {
             "autoLock",
             "lineNumbers",
             "showQuickbar",
+            "quickOrder",
             "shortcuts",
             "window",
         ] {
             assert!(v.get(key).is_some(), "缺少键 {key}");
         }
         assert_eq!(v["autoLock"], 15);
+        assert_eq!(v["quickOrder"], serde_json::json!(c.quick_order));
         assert_eq!(v["window"]["width"], 1280);
         assert_eq!(v["window"]["x"], -120);
         assert_eq!(v["shortcuts"]["lock"], "Ctrl+Alt+L");
@@ -483,6 +517,12 @@ mod tests {
             auto_lock: 7,
             line_numbers: true,
             show_quickbar: false,
+            quick_order: vec![
+                "token:date".into(),
+                "unknown".into(),
+                "token:date".into(),
+                "fmt:b".into(),
+            ],
             shortcuts: Shortcuts {
                 search: "".into(),
                 lock: "Alt+L".into(),
@@ -508,6 +548,23 @@ mod tests {
         assert_eq!(c.auto_lock, 5);
         assert!(c.line_numbers);
         assert!(!c.show_quickbar);
+        assert_eq!(c.quick_order[0], "token:date");
+        assert_eq!(c.quick_order[1], "fmt:b");
+        assert_eq!(c.quick_order.len(), QUICK_ORDER_IDS.len());
+        assert_eq!(
+            &c.quick_order[2..],
+            &[
+                "token:newline",
+                "token:url",
+                "token:user",
+                "token:pwd",
+                "token:note",
+                "token:divider",
+                "tpl:ai",
+                "fmt:i",
+                "fmt:s"
+            ]
+        );
         assert_eq!(c.shortcuts.search, "Ctrl+F");
         assert_eq!(c.shortcuts.lock, "Alt+L");
         assert_eq!(c.window.width, WINDOW_MIN_WIDTH);
@@ -642,6 +699,7 @@ mod tests {
             auto_lock: 15,
             line_numbers: true,
             show_quickbar: false,
+            quick_order: Config::default().quick_order,
             shortcuts: Shortcuts {
                 search: "Ctrl+K".into(),
                 ..Shortcuts::default()

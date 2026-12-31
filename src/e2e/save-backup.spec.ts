@@ -349,10 +349,10 @@ test('08 drawer backup restore: corrupt disabled, confirm copy, credential error
 
   await openDrawer(page);
   const rows = page.locator('.drawer .bk-row');
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('不可用');
   await expect(rows.nth(0).locator('.bk-restore')).toHaveCount(0);
-  await expect(page.locator('.drawer .bk-restore')).toHaveCount(2);
+  await expect(page.locator('.drawer .bk-restore')).toHaveCount(1);
   await shot(page, '10-drawer-backups-restore.png');
 
   await rows.nth(1).locator('.bk-restore').click();

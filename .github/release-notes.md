@@ -1,21 +1,29 @@
-## xin-lock-lite（鑫锁.lite）0.1.1
+## xin-lock-lite（鑫锁.lite）0.1.2
 
 一个记录密码与 API Key 的本地加密记事本。软件不会保存主密码，也不会把它写入任何文件；每次解锁时临时计算解密所需的密钥。
 
-本版本将程序、安装目录、数据目录与发布文件统一更名为 `xin-lock-lite`（中文名「鑫锁.lite」）。旧版本的数据会自动迁移：默认数据目录从「文档/xin-lock/data」迁移到「文档/xin-lock-lite/data」，自定义数据目录的指针文件也会自动沿用。
+### 本版本更新
+
+- 快捷输入栏中的各条命令支持拖动调整顺序，松开后自动保存到配置。
+- 调整顺序后，`/` 命令菜单与行首 `+` 菜单会同步使用最新顺序，并与工具栏保持一致。
+- 语言包与英文动态文案修正，例如 `Insert Date` 等提示更准确。
+- 文档与细节优化。
 
 ### 下载 / Downloads
 
 **Windows**
-- `xin-lock-lite_0.1.1_x64-setup.exe` — NSIS 安装版（按当前用户安装，无需管理员权限）
-- `xin-lock-lite-v0.1.1-win-x64-portable.zip` — 便携版，解压后双击 `xin-lock-lite.exe` 即可运行
+
+- `xin-lock-lite_0.1.2_x64-setup.exe` — NSIS 安装版（按当前用户安装，无需管理员权限）
+- `xin-lock-lite-v0.1.2-win-x64-portable.zip` — 便携版，解压后双击 `xin-lock-lite.exe` 即可运行
 
 **macOS（Universal，Apple Silicon 与 Intel）**
-- `xin-lock-lite_0.1.1_universal.dmg` — 打开后将 xin-lock-lite 拖入「应用程序」
+
+- `xin-lock-lite_0.1.2_universal.dmg` — 打开后将 xin-lock-lite 拖入「应用程序」
 
 **Linux**
-- `xin-lock-lite_0.1.1_amd64.deb` — Debian / Ubuntu 安装包
-- `xin-lock-lite_0.1.1_amd64.AppImage` — 通用 AppImage（添加可执行权限后运行）
+
+- `xin-lock-lite_0.1.2_amd64.deb` — Debian / Ubuntu 安装包
+- `xin-lock-lite_0.1.2_amd64.AppImage` — 通用 AppImage（添加可执行权限后运行）
 
 校验文件：`SHA256SUMS.txt`
 

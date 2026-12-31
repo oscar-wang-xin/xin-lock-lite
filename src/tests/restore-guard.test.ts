@@ -44,7 +44,7 @@ afterEach(() => {
   clearStoredMockLockGuard();
 });
 
-describe('v1.1.0 R1 restore guard + R2 no session (mock + store mapping)', () => {
+describe('restore guard and no-session handling (mock + store mapping)', () => {
   it('restore password branch reuses D-070 guard: wrong counts, cooldown, locked, empty no KDF, success clears; R2 unlocked=false', async () => {
     const T = 1_000_000;
     const mock = createMockBridge(restoreSeed(T));
@@ -181,7 +181,7 @@ function refAlign(lines: Line[], prev: VaultLine[]): (VaultLine | undefined)[] {
   return out;
 }
 
-describe('v1.1.0 F-P1 alignPrevLines optimization equivalence with duplicate lines', () => {
+describe('alignPrevLines optimization equivalence with duplicate lines', () => {
   const mkPrev = (kinds: Array<'text' | 'divider'>, texts: string[]): VaultLine[] =>
     kinds.map((kind, idx) => ({
       id: `prev-${idx}`,
