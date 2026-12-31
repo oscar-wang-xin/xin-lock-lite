@@ -188,15 +188,18 @@ fn documents_dir_known_folder() -> Option<PathBuf> {
     None
 }
 
-/// 默认数据目录：`<文档>\xin-lock\data\`（Known Folder 实际路径；取不到回退
-/// `%USERPROFILE%\Documents\xin-lock\data`；再取不到 → `None`）。
+/// 默认数据目录：`<文档>/xin-lock/data/`（Windows 取 Known Folder，取不到回退
+/// `%USERPROFILE%\Documents\xin-lock\data`；macOS / Linux 取 `$HOME/Documents/xin-lock/data`）。
 pub fn default_data_dir() -> Option<PathBuf> {
     let kf = documents_dir_known_folder();
-    let up = std::env::var_os("USERPROFILE");
-    default_data_dir_with(kf.as_deref(), up.as_deref())
+    #[cfg(windows)]
+    let home = std::env::var_os("USERPROFILE");
+    #[cfg(not(windows))]
+    let home = std::env::var_os("HOME");
+    default_data_dir_with(kf.as_deref(), home.as_deref())
 }
 
-/// 指针目录：`%APPDATA%\XIN-LOCK\`（`appdata` 为空 / 缺失 → `None`）。
+/// 指针目录：`<appdata>/XIN-LOCK/`（Windows 为 `%APPDATA%`，macOS 为 `~/Library/Application Support`，Linux 为 `$XDG_CONFIG_HOME` 或 `~/.config`）。
 pub fn pointer_dir_for(appdata: Option<&OsStr>) -> Option<PathBuf> {
     let ap = appdata?;
     if ap.is_empty() {
@@ -205,7 +208,7 @@ pub fn pointer_dir_for(appdata: Option<&OsStr>) -> Option<PathBuf> {
     Some(Path::new(ap).join(APP_DIRNAME))
 }
 
-/// 指针文件：`<pointer_dir>\data-dir.txt`。
+/// 指针文件：`<pointer_dir>/data-dir.txt`。
 pub fn pointer_file(pointer_dir: &Path) -> PathBuf {
     pointer_dir.join(POINTER_FILENAME)
 }
@@ -834,12 +837,26 @@ pub fn resolve_data_dir(
     })
 }
 
-/// 生产环境解析：默认目录 = 文档 Known Folder；读取 `XIN_LOCK_DATA_DIR` 与 `APPDATA`。
+/// 生产环境解析：默认目录 = 系统文档目录；读取 `XIN_LOCK_DATA_DIR` 与平台配置目录。
 pub fn resolve_data_dir_current() -> Result<ResolvedDataDir, AppError> {
     let default_dir =
         default_data_dir().ok_or_else(|| AppError::Io("无法确定默认数据目录".to_string()))?;
     let env_override = std::env::var_os(ENV_DATA_DIR);
+    #[cfg(windows)]
     let appdata = std::env::var_os("APPDATA");
+    #[cfg(target_os = "macos")]
+    let appdata = std::env::var_os("HOME")
+        .filter(|v| !v.is_empty())
+        .map(|h| PathBuf::from(h).join("Library").join("Application Support"));
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let appdata = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .filter(|v| !v.is_empty())
+                .map(|h| PathBuf::from(h).join(".config"))
+        });
     resolve_data_dir(&default_dir, env_override.as_deref(), appdata.as_deref())
 }
 

@@ -1,2 +1,0 @@
-a9dbf02bb1abbc9be6537ebb610ee4a35994b15b6166e0f8e9a80798fdab9b04  xin-lock-v0.1.0-win-x64-portable.zip
-f249d97b22f406cdf9362fad13ddd0e2c8e4676f1183d9b5cbeb46c1fe46909a  xin-lock_0.1.0_x64-setup.exe

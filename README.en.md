@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-blue">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
 </p>
@@ -24,7 +24,7 @@
 
 ## Overview
 
-xin-lock-lite (shown in the app as **XIN-LOCK**) is a local encrypted password notebook for Windows. It is made for the growing collection of website passwords, API keys, and account details you need to keep track of.
+xin-lock-lite (shown in the app as **XIN-LOCK**) is a local encrypted password notebook for Windows, macOS, and Linux. It is made for the growing collection of website passwords, API keys, and account details you need to keep track of.
 
 It works like a paper notebook you can reach for anytime: organize with tabs, write line by line, and use line tags, strike-through, find & replace, and quick input. The difference is that everything is encrypted with your master password before it is saved, and it never leaves your computer.
 
@@ -57,13 +57,16 @@ No account or internet connection is required, and the app never sends your data
 
 ## Download
 
-Windows x64 builds for `v0.1.0` are available in [`dist/`](dist/):
+Version `v0.1.0` is published on [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.0):
 
-| File | Description |
-| --- | --- |
-| [`xin-lock_0.1.0_x64-setup.exe`](dist/xin-lock_0.1.0_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
-| [`xin-lock-v0.1.0-win-x64-portable.zip`](dist/xin-lock-v0.1.0-win-x64-portable.zip) | Portable package; extract and run `xin-lock.exe` |
-| [`SHA256SUMS.txt`](dist/SHA256SUMS.txt) | SHA-256 checksums for the release files |
+| Platform | File | Description |
+| --- | --- | --- |
+| Windows x64 | [`xin-lock_0.1.0_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
+| Windows x64 | [`xin-lock-v0.1.0-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock-v0.1.0-win-x64-portable.zip) | Portable package; extract and run `xin-lock.exe` |
+| macOS Universal | [`xin-lock_0.1.0_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_universal.dmg) | Apple Silicon and Intel; drag XIN-LOCK into Applications after opening |
+| Linux x64 | [`xin-lock_0.1.0_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.deb) | Debian / Ubuntu package; install with `sudo apt install ./xin-lock_0.1.0_amd64.deb` |
+| Linux x64 | [`xin-lock_0.1.0_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/xin-lock_0.1.0_amd64.AppImage) | Portable AppImage; make it executable (`chmod +x`) and run |
+| Checksums | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256 checksums for all release files |
 
 Verify a downloaded file:
 
@@ -71,11 +74,15 @@ Verify a downloaded file:
 Get-FileHash .\xin-lock_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 
-The app is not code-signed yet, so Windows SmartScreen may show a warning on first launch. Choose "More info → Run anyway".
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+The app is not code-signed yet: Windows SmartScreen may show a warning on first launch — choose "More info → Run anyway"; on macOS, allow the app under System Settings → Privacy & Security or right-click it and choose Open.
 
 ## Data and Privacy
 
-All data stays in the local data directory, which defaults to `<Documents>\xin-lock\data` (`C:\Users\<username>\Documents\xin-lock\data`). You can choose another directory on first run or set the `XIN_LOCK_DATA_DIR` environment variable.
+All data stays in the local data directory, which defaults to `<Documents>/xin-lock/data` (usually `C:\Users\<username>\Documents\xin-lock\data` on Windows, and `~/Documents/xin-lock/data` on macOS and Linux). You can choose another directory on first run or set the `XIN_LOCK_DATA_DIR` environment variable.
 
 ```text
 vault.xinlock      current notebook (encrypted file)
@@ -98,7 +105,7 @@ lock-guard.json    lock-screen failed-attempt count and cooldown state
 
 ## Development & Build
 
-Requires Node.js, pnpm, Rust 1.92+, and the Tauri 2 toolchain (plus NSIS tooling on Windows).
+Requires Node.js, pnpm, Rust 1.92+, and the Tauri 2 toolchain (plus NSIS on Windows; webkit2gtk-4.1, libayatana-appindicator3, librsvg2, libxdo, and libssl on Linux; Xcode Command Line Tools on macOS).
 
 ```bash
 # Install frontend dependencies
@@ -112,8 +119,12 @@ pnpm dev
 pnpm build
 
 # Run desktop dev/build from the repository root (using the bundled Tauri CLI)
-src\node_modules\.bin\tauri.cmd dev
-src\node_modules\.bin\tauri.cmd build
+# Windows (PowerShell)
+.\src\node_modules\.bin\tauri.cmd dev
+.\src\node_modules\.bin\tauri.cmd build
+# macOS / Linux
+./src/node_modules/.bin/tauri dev
+./src/node_modules/.bin/tauri build
 # If cargo-tauri is installed: cargo tauri dev / cargo tauri build
 ```
 

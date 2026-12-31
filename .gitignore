@@ -24,6 +24,5 @@ Thumbs.db
 .DS_Store
 /src/spike/
 
-# Release artifacts (only packaged builds are tracked)
-!/dist/
-/dist/*-win-x64/
+# Release artifacts are published on GitHub Releases, not committed
+/dist/
