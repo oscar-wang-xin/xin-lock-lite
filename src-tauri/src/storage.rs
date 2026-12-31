@@ -847,7 +847,12 @@ pub fn resolve_data_dir_current() -> Result<ResolvedDataDir, AppError> {
     #[cfg(target_os = "macos")]
     let appdata = std::env::var_os("HOME")
         .filter(|v| !v.is_empty())
-        .map(|h| PathBuf::from(h).join("Library").join("Application Support"));
+        .map(|h| {
+            PathBuf::from(h)
+                .join("Library")
+                .join("Application Support")
+                .into_os_string()
+        });
     #[cfg(all(unix, not(target_os = "macos")))]
     let appdata = std::env::var_os("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
@@ -856,7 +861,8 @@ pub fn resolve_data_dir_current() -> Result<ResolvedDataDir, AppError> {
             std::env::var_os("HOME")
                 .filter(|v| !v.is_empty())
                 .map(|h| PathBuf::from(h).join(".config"))
-        });
+        })
+        .map(|p| p.into_os_string());
     resolve_data_dir(&default_dir, env_override.as_deref(), appdata.as_deref())
 }
 
