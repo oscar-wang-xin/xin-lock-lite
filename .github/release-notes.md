@@ -1,29 +1,27 @@
-## xin-lock-lite（鑫锁.lite）0.1.2
+## xin-lock-lite（鑫锁.lite）0.1.3
 
 一个记录密码与 API Key 的本地加密记事本。软件不会保存主密码，也不会把它写入任何文件；每次解锁时临时计算解密所需的密钥。
 
 ### 本版本更新
 
-- 快捷输入栏中的各条命令支持拖动调整顺序，松开后自动保存到配置。
-- 调整顺序后，`/` 命令菜单与行首 `+` 菜单会同步使用最新顺序，并与工具栏保持一致。
-- 语言包与英文动态文案修正，例如 `Insert Date` 等提示更准确。
-- 文档与细节优化。
+- 优化开发构建中的 Argon2id 密钥派生速度：为 `argon2` 与 `blake2` 依赖开启优化编译，`tauri dev` 解锁耗时从约 3.4 秒降至约 0.4–0.6 秒。
+- 正式版解锁保持快速，并按既有安全参数工作。
 
 ### 下载 / Downloads
 
 **Windows**
 
-- `xin-lock-lite_0.1.2_x64-setup.exe` — NSIS 安装版（按当前用户安装，无需管理员权限）
-- `xin-lock-lite-v0.1.2-win-x64-portable.zip` — 便携版，解压后双击 `xin-lock-lite.exe` 即可运行
+- `xin-lock-lite_0.1.3_x64-setup.exe` — NSIS 安装版（按当前用户安装，无需管理员权限）
+- `xin-lock-lite-v0.1.3-win-x64-portable.zip` — 便携版，解压后双击 `xin-lock-lite.exe` 即可运行
 
 **macOS（Universal，Apple Silicon 与 Intel）**
 
-- `xin-lock-lite_0.1.2_universal.dmg` — 打开后将 xin-lock-lite 拖入「应用程序」
+- `xin-lock-lite_0.1.3_universal.dmg` — 打开后将 xin-lock-lite 拖入「应用程序」
 
 **Linux**
 
-- `xin-lock-lite_0.1.2_amd64.deb` — Debian / Ubuntu 安装包
-- `xin-lock-lite_0.1.2_amd64.AppImage` — 通用 AppImage（添加可执行权限后运行）
+- `xin-lock-lite_0.1.3_amd64.deb` — Debian / Ubuntu 安装包
+- `xin-lock-lite_0.1.3_amd64.AppImage` — 通用 AppImage（添加可执行权限后运行）
 
 校验文件：`SHA256SUMS.txt`
 

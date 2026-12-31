@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.2-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.3-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
@@ -58,21 +58,21 @@ No account or internet connection is required, and the app never sends your data
 
 ## Download
 
-Version `v0.1.2` is published on [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.2):
+Version `v0.1.3` is published on [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.3):
 
 | Platform | File | Description |
 | --- | --- | --- |
-| Windows x64 | [`xin-lock-lite_0.1.2_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
-| Windows x64 | [`xin-lock-lite-v0.1.2-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite-v0.1.2-win-x64-portable.zip) | Portable package; extract and run `xin-lock-lite.exe` |
-| macOS Universal | [`xin-lock-lite_0.1.2_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_universal.dmg) | Apple Silicon and Intel; drag xin-lock-lite into Applications after opening |
-| Linux x64 | [`xin-lock-lite_0.1.2_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_amd64.deb) | Debian / Ubuntu package; install with `sudo apt install ./xin-lock-lite_0.1.2_amd64.deb` |
-| Linux x64 | [`xin-lock-lite_0.1.2_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_amd64.AppImage) | Portable AppImage; make it executable (`chmod +x`) and run |
-| Checksums | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/SHA256SUMS.txt) | SHA-256 checksums for all release files |
+| Windows x64 | [`xin-lock-lite_0.1.3_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_x64-setup.exe) | NSIS installer; installs for the current user without administrator rights |
+| Windows x64 | [`xin-lock-lite-v0.1.3-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite-v0.1.3-win-x64-portable.zip) | Portable package; extract and run `xin-lock-lite.exe` |
+| macOS Universal | [`xin-lock-lite_0.1.3_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_universal.dmg) | Apple Silicon and Intel; drag xin-lock-lite into Applications after opening |
+| Linux x64 | [`xin-lock-lite_0.1.3_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_amd64.deb) | Debian / Ubuntu package; install with `sudo apt install ./xin-lock-lite_0.1.3_amd64.deb` |
+| Linux x64 | [`xin-lock-lite_0.1.3_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_amd64.AppImage) | Portable AppImage; make it executable (`chmod +x`) and run |
+| Checksums | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/SHA256SUMS.txt) | SHA-256 checksums for all release files |
 
 Verify a downloaded file:
 
 ```powershell
-Get-FileHash .\xin-lock-lite_0.1.2_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\xin-lock-lite_0.1.3_x64-setup.exe -Algorithm SHA256
 ```
 
 ```bash

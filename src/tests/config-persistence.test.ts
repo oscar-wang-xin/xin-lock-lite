@@ -659,7 +659,7 @@ describe('W5 SettingsDrawer shell', () => {
     // About: name and version only.
     const text = wrapper.find('#drawer').text();
     expect(wrapper.find('.about-name').text()).toContain('xin-lock-lite · 鑫锁.lite');
-    expect(wrapper.find('.about-ver').text()).toBe('v0.1.2');
+    expect(wrapper.find('.about-ver').text()).toBe('v0.1.3');
     expect(wrapper.find('.about-mail').exists()).toBe(false);
     expect(text).not.toContain('技术栈');
     expect(text).not.toContain('未加密原型');

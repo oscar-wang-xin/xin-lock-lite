@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.2-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.3-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-green">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
@@ -58,21 +58,21 @@ xin-lock-lite（中文名：**鑫锁.lite**）是一款跨平台（Windows / mac
 
 ## 下载
 
-当前版本 `v0.1.2` 发布在 [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.2)：
+当前版本 `v0.1.3` 发布在 [GitHub Releases](https://github.com/oscar-wang-xin/xin-lock-lite/releases/tag/v0.1.3)：
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows x64 | [`xin-lock-lite_0.1.2_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_x64-setup.exe) | NSIS 安装包，按当前用户安装，无需管理员权限 |
-| Windows x64 | [`xin-lock-lite-v0.1.2-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite-v0.1.2-win-x64-portable.zip) | 便携版，解压后直接运行 `xin-lock-lite.exe` |
-| macOS Universal | [`xin-lock-lite_0.1.2_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_universal.dmg) | 同时支持 Apple Silicon 与 Intel；打开后将 鑫锁.lite 拖入「应用程序」 |
-| Linux x64 | [`xin-lock-lite_0.1.2_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_amd64.deb) | Debian / Ubuntu 安装包，可用 `sudo apt install ./xin-lock-lite_0.1.2_amd64.deb` 安装 |
-| Linux x64 | [`xin-lock-lite_0.1.2_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/xin-lock-lite_0.1.2_amd64.AppImage) | 通用 AppImage，`chmod +x` 后直接运行 |
-| 校验 | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.2/SHA256SUMS.txt) | 全部发布文件的 SHA-256 校验和 |
+| Windows x64 | [`xin-lock-lite_0.1.3_x64-setup.exe`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_x64-setup.exe) | NSIS 安装包，按当前用户安装，无需管理员权限 |
+| Windows x64 | [`xin-lock-lite-v0.1.3-win-x64-portable.zip`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite-v0.1.3-win-x64-portable.zip) | 便携版，解压后直接运行 `xin-lock-lite.exe` |
+| macOS Universal | [`xin-lock-lite_0.1.3_universal.dmg`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_universal.dmg) | 同时支持 Apple Silicon 与 Intel；打开后将 鑫锁.lite 拖入「应用程序」 |
+| Linux x64 | [`xin-lock-lite_0.1.3_amd64.deb`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_amd64.deb) | Debian / Ubuntu 安装包，可用 `sudo apt install ./xin-lock-lite_0.1.3_amd64.deb` 安装 |
+| Linux x64 | [`xin-lock-lite_0.1.3_amd64.AppImage`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/xin-lock-lite_0.1.3_amd64.AppImage) | 通用 AppImage，`chmod +x` 后直接运行 |
+| 校验 | [`SHA256SUMS.txt`](https://github.com/oscar-wang-xin/xin-lock-lite/releases/download/v0.1.3/SHA256SUMS.txt) | 全部发布文件的 SHA-256 校验和 |
 
 校验下载文件：
 
 ```powershell
-Get-FileHash .\xin-lock-lite_0.1.2_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\xin-lock-lite_0.1.3_x64-setup.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -167,7 +167,7 @@ src/               前端（Vue 3 + TypeScript + Vite）
   tests/           前端单元测试
   e2e/             Playwright 端到端测试
 src-tauri/         Rust 后端（Tauri 命令、加密、存储、窗口）
-dist/              v0.1.2 发布文件
+dist/              v0.1.3 发布文件
 ```
 
 ## 参与贡献

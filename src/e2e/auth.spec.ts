@@ -110,7 +110,7 @@ test('01 first-run: validation → recovery-show (key once, copy, ack) → app; 
   await expect(page.locator('.auth-sub')).toHaveText('鑫锁.lite · 首次使用');
   await expect(page.locator('.auth-title')).toHaveText('设置主密码');
   await expect(page.locator('.auth-desc')).toContainText('主密码是打开这本账册的唯一钥匙');
-  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.2');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.3');
   await expect(page.locator('.auth-foot')).toHaveText('无需联网 · 加密存储');
   await expect(page.locator('body')).not.toContainText('未启用真实加密');
   await expect(page.locator('#setup-skip')).toHaveText('稍后设置（不推荐）');
@@ -432,7 +432,7 @@ test('07 corrupt main: backups local time, corrupt marked, default latest usable
   await expect(page.locator('.corrupt-title')).toHaveText('无法打开这本账册');
   await expect(page.locator('.corrupt-desc')).toContainText('vault.xinlock 可能已损坏');
   await expect(page.locator('.corrupt-desc')).toContainText('替换前会把当前文件留底');
-  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.2');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · 鑫锁.lite · v0.1.3');
   await expect(page.locator('.auth-foot')).toHaveCount(0);
   await shot(page, '13-corrupt.png');
 
@@ -586,7 +586,7 @@ test('11 English: first-run copy via language switch; unlock + recovery step1/2 
   await expect(page.locator('#setup-form button[type="submit"]')).toHaveText('Seal & start');
   await expect(page.locator('#setup-skip')).toHaveText('Set up later (not recommended)');
   await expect(page.locator('.auth-foot')).toHaveText('Works offline · encrypted storage');
-  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.2');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.3');
   await shot(page, '18-en-first-run.png');
 
   // Validation error copy is English as well.
@@ -610,7 +610,7 @@ test('12 English unlock + recovery step1/2', async ({ page }) => {
   await page.fill('#lock-pw', 'bad');
   await page.click('#lock-btn');
   await expect(page.locator('#lock-error')).toHaveText('Incorrect master password — try again');
-  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.2');
+  await expect(page.locator('.auth-proto')).toHaveText('xin-lock-lite · v0.1.3');
 
   await page.click('#lock-recover');
   await page.waitForSelector('#recover-form');
